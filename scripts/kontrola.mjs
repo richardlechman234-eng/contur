@@ -3,7 +3,7 @@
 // Použitie: node scripts/kontrola.mjs [baseUrl]   (SIRKY=360,1280)
 import { chromium } from 'playwright-core'
 
-const base = process.argv[2] ?? 'http://localhost:5191/contur/'
+const base = process.argv[2] ?? 'http://localhost:5191/najomko/'
 const cesty = ['/', '/pravne/podmienky', '/pravne/sukromie', '/pravne/cookies', '/byt/b-zilina', '/prihlaska/b-zilina',
   '/app', '/app/byty', '/app/byty/b-kosice', '/app/inzerat', '/app/zaujemcovia', '/app/prihlasky', '/app/zmluvy', '/app/zmluvy/nova',
   '/app/zmluvy/z-kovac', '/app/dokumenty/d-protokol-kovac', '/app/dokumenty/d-vyuct-benkova', '/app/platby', '/app/vyuctovanie', '/app/naklady',

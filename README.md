@@ -21,7 +21,7 @@ npm install
 npm run dev
 ```
 
-Otvorte adresu, ktorú vypíše terminál (napr. `http://localhost:5173/contur/`).
+Otvorte adresu, ktorú vypíše terminál (napr. `http://localhost:5173/najomko/`).
 
 ## Kontroly
 
@@ -39,14 +39,14 @@ Kontroly v prehliadači používajú nainštalovaný Google Chrome.
 
 ## Nasadenie na GitHub Pages
 
-1. Na GitHube vytvorte repozitár (napr. `contur`) a nahrajte doň kód (`git push`).
+1. Na GitHube vytvorte repozitár (napr. `najomko`) a nahrajte doň kód (`git push`).
 2. V repozitári otvorte **Settings → Pages** a v časti **Source** zvoľte **GitHub Actions**.
 3. Každý push do vetvy `main` spustí workflow `.github/workflows/deploy.yml`: skontroluje kód, spustí testy, zostaví aplikáciu a nasadí ju.
 4. Adresa bude `https://<váš-účet>.github.io/<názov-repozitára>/`.
 
 Cesta (`base`) sa nastaví podľa názvu repozitára automaticky. Pri inom hostingu ju nastavíte premennou `VITE_BASE` (napr. `VITE_BASE=/ npm run build`).
 
-Repozitár sa dá neskôr presunúť na iný účet cez **Settings → Transfer ownership**. Zmení sa len adresa stránky.
+Pozor: premenovanie repozitára zmení adresu stránky a stará adresa prestane fungovať. Repozitár sa dá neskôr presunúť na iný účet cez **Settings → Transfer ownership**. Zmení sa len adresa stránky.
 
 ## Kde čo zmeniť
 

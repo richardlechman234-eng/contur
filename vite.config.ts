@@ -17,9 +17,9 @@ const csp: Plugin = {
     ),
 }
 
-// base = názov repozitára na GitHub Pages (https://<účet>.github.io/contur/)
+// base = názov repozitára na GitHub Pages (https://<účet>.github.io/najomko/)
 export default defineConfig({
-  base: process.env.VITE_BASE ?? '/contur/',
+  base: process.env.VITE_BASE ?? '/najomko/',
   plugins: [react(), tailwindcss(), csp],
   test: {
     environment: 'node',

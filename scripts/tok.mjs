@@ -3,7 +3,7 @@
 // → predpis s QR → zaplatenie → porucha → vyúčtovanie → daňový prehľad.
 import { chromium } from 'playwright-core'
 
-const base = process.argv[2] ?? 'http://localhost:5191/contur/'
+const base = process.argv[2] ?? 'http://localhost:5191/najomko/'
 const browser = await chromium.launch({ channel: 'chrome' })
 const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } })
 await ctx.addInitScript(() => { localStorage.setItem('najomko-prehliadka', '1'); localStorage.setItem('najomko-info-sukromie', '1') })

@@ -1,7 +1,7 @@
 // Snímky obrazoviek na kontrolu vzhľadu: node scripts/snimky.mjs [baseUrl]
 import { chromium } from 'playwright-core'
 import { mkdirSync } from 'node:fs'
-const base = process.argv[2] ?? 'http://localhost:5191/contur/'
+const base = process.argv[2] ?? 'http://localhost:5191/najomko/'
 const ciel = process.env.CIEL ?? 'qa/snimky'
 mkdirSync(ciel, { recursive: true })
 const zoznam = (process.env.CESTY ?? '/,/app,/najomnik,/app/prihlasky').split(',')
