@@ -85,7 +85,7 @@ export function AppRozlozenie({ spodna, skupiny, rola, domov, prepnut, prehliadk
       <DemoPas />
       <header className="sticky top-0 z-20 flex items-center justify-between gap-2 border-b border-line bg-surface/95 px-4 py-1.5 backdrop-blur lg:hidden netlacit">
         <Link to={domov} aria-label="Nájomko – domov" className="inline-flex min-h-11 items-center"><Logo /></Link>
-        <Link to={prepnut.to} className="inline-flex min-h-11 items-center gap-1.5 rounded-[10px] border border-line-strong px-3 text-base font-semibold"><Repeat size={16} aria-hidden /> {prepnut.text}</Link>
+        <Link to={prepnut.to} className="inline-flex min-h-11 items-center gap-1.5 rounded-[10px] border border-line-strong px-3 text-base font-semibold whitespace-nowrap"><Repeat size={16} aria-hidden /> <span className="sm:hidden">{prepnut.text.replace('Pozrieť ako', 'Ako')}</span><span className="hidden sm:inline">{prepnut.text}</span></Link>
       </header>
 
       <main id="obsah" tabIndex={-1} className="mx-auto w-full max-w-6xl px-4 pt-5 pb-[calc(96px+env(safe-area-inset-bottom))] outline-none sm:px-6 lg:px-10 lg:pt-8 lg:pb-12">

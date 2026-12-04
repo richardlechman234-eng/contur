@@ -1,10 +1,15 @@
-/** Logo Nájomko: písmeno C z troch vrstevníc. */
+/**
+ * Logo Nájomko: kľúč, ktorého hlava má tvar domčeka (nájom = odovzdanie kľúčov od bývania).
+ * Dočasné logo – zmeníte ho tu (LogoZnak) a v public/ikona.svg.
+ */
+export const CESTY_LOGA = ['M3.5 15.5 10.5 8.5l7 7V25h-14z', 'M17.5 20.5H29M24.6 20.5v3.6M28 20.5v2.6']
+
 export function LogoZnak({ className = 'size-8' }: { className?: string }) {
   return (
-    <svg viewBox="0 0 32 32" fill="none" aria-hidden="true" className={className} stroke="var(--accent)" strokeLinecap="round" strokeWidth="2.4">
-      <path d="M26.4 8.6C23 4.8 17.4 3.3 12.2 5.1 6.4 7.2 3.5 13.3 4.4 19c.9 5.8 6 9.8 11.9 9.6 4-.1 7.4-1.9 9.9-4.8" />
-      <path d="M22.3 11.8c-2.1-2.2-5.4-3-8.3-1.8-3.6 1.5-5.3 5.4-4.6 9 .7 3.4 3.8 5.7 7.3 5.4 2.3-.2 4.1-1.3 5.4-3" />
-      <path d="M18.5 15c-1.3-1-3.2-1-4.4.2-1.3 1.3-1.3 3.6 0 4.8 1.1 1.1 2.9 1.1 4.2.1" />
+    <svg viewBox="0 0 32 32" fill="none" aria-hidden="true" className={className} stroke="var(--accent)" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.4">
+      <path d={CESTY_LOGA[0]} />
+      <circle cx="10.5" cy="18.6" r="2.1" />
+      <path d={CESTY_LOGA[1]} />
     </svg>
   )
 }
