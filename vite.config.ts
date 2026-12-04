@@ -6,7 +6,7 @@ import type { Plugin } from 'vite'
 
 // Content-Security-Policy len pre produkčný build (GitHub Pages nevie posielať hlavičky).
 const csp: Plugin = {
-  name: 'contur-csp',
+  name: 'najomko-csp',
   apply: 'build',
   transformIndexHtml: (html) =>
     html.replace(

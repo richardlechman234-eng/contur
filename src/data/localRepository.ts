@@ -1,8 +1,8 @@
 import type { Databaza } from '../domain/typy'
-import { ChybaUlozenia, type ConturRepository } from './repository'
+import { ChybaUlozenia, type NajomkoRepository } from './repository'
 import { APP } from '../config/app'
 
-export class LocalRepository implements ConturRepository {
+export class LocalRepository implements NajomkoRepository {
   constructor(private kluc = APP.ulozisko) {}
 
   nacitaj(): Databaza | null {

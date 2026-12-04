@@ -30,7 +30,7 @@ export default function SpatnaVazba() {
       <Karta className="p-4 sm:p-5">
         <form className="space-y-4" onSubmit={(e) => { e.preventDefault(); odosli() }}>
           <fieldset>
-            <legend className="mb-2 text-base font-semibold">Ako by ste Contur ohodnotili? (nepovinné)</legend>
+            <legend className="mb-2 text-base font-semibold">Ako by ste Nájomko ohodnotili? (nepovinné)</legend>
             <div className="flex gap-2">
               {[1, 2, 3, 4, 5].map((n) => (
                 <label key={n} className={`grid size-12 cursor-pointer place-items-center rounded-[12px] border font-bold ${hodnotenie === n ? 'border-accent bg-accent-soft text-accent-ink' : 'border-line-strong'}`}>
@@ -46,7 +46,7 @@ export default function SpatnaVazba() {
           <Tlacidlo type="submit">Odoslať</Tlacidlo>
         </form>
       </Karta>
-      <Sekcia nadpis={`Uložená spätná väzba (${db.spatnaVazba.length})`} akcia={db.spatnaVazba.length > 0 && <Tlacidlo velkost="sm" varianta="secondary" ikona={<Download size={16} />} onClick={() => stiahniSubor('contur-spatna-vazba.json', JSON.stringify(db.spatnaVazba, null, 2), 'application/json')}>Export</Tlacidlo>}>
+      <Sekcia nadpis={`Uložená spätná väzba (${db.spatnaVazba.length})`} akcia={db.spatnaVazba.length > 0 && <Tlacidlo velkost="sm" varianta="secondary" ikona={<Download size={16} />} onClick={() => stiahniSubor('najomko-spatna-vazba.json', JSON.stringify(db.spatnaVazba, null, 2), 'application/json')}>Export</Tlacidlo>}>
         {db.spatnaVazba.length === 0 ? <p className="text-muted">Zatiaľ nič.</p> : (
           <Karta><ul className="divide-y divide-line">
             {db.spatnaVazba.map((s) => <li key={s.id} className="px-4 py-3"><p className="whitespace-pre-line">{s.text}</p><p className="mt-1 text-sm text-muted">{s.rola} · {datumCas(s.cas)}{s.hodnotenie ? ` · hodnotenie ${s.hodnotenie}/5` : ''}</p></li>)}

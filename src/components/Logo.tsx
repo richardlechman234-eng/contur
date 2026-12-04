@@ -1,4 +1,4 @@
-/** Logo Contur: písmeno C z troch vrstevníc. */
+/** Logo Nájomko: písmeno C z troch vrstevníc. */
 export function LogoZnak({ className = 'size-8' }: { className?: string }) {
   return (
     <svg viewBox="0 0 32 32" fill="none" aria-hidden="true" className={className} stroke="var(--accent)" strokeLinecap="round" strokeWidth="2.4">
@@ -13,7 +13,7 @@ export function Logo({ className = '' }: { className?: string }) {
   return (
     <span className={`inline-flex items-center gap-2 ${className}`}>
       <LogoZnak />
-      <span className="font-display text-[22px] font-extrabold tracking-tight text-ink">Contur</span>
+      <span className="font-display text-[22px] font-extrabold tracking-tight text-ink">Nájomko</span>
     </span>
   )
 }

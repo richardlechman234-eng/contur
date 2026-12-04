@@ -534,7 +534,7 @@ function exportCsvVsetko(db: Databaza) {
   ] as const
   const riadky: (string | number)[][] = [['Kolekcia', 'Záznam (JSON)']]
   for (const k of kolekcie) for (const z of db[k] as unknown[]) riadky.push([k, JSON.stringify(z)])
-  stiahniSubor('contur-udaje.csv', naCsv(riadky), 'text/csv')
+  stiahniSubor('najomko-udaje.csv', naCsv(riadky), 'text/csv')
 }
 
 function Sukromie() {
@@ -547,15 +547,15 @@ function Sukromie() {
     <Sekcia nadpis="Súkromie a vaše údaje">
       <Karta className="space-y-4 p-4 sm:p-5">
         <p className="text-base">
-          Contur nepoužíva reklamné ani analytické sledovače. Ste prevádzkovateľ údajov svojich
-          nájomníkov, Contur je váš sprostredkovateľ.
+          Nájomko nepoužíva reklamné ani analytické sledovače. Ste prevádzkovateľ údajov svojich
+          nájomníkov, Nájomko je váš sprostredkovateľ.
         </p>
         <div className="flex flex-col gap-2 sm:flex-row">
           <Tlacidlo
             varianta="secondary"
             ikona={<Download size={18} />}
             onClick={() =>
-              stiahniSubor('contur-udaje.json', JSON.stringify(db, null, 2), 'application/json')
+              stiahniSubor('najomko-udaje.json', JSON.stringify(db, null, 2), 'application/json')
             }
           >
             Export všetkých údajov (JSON)

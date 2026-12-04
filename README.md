@@ -1,4 +1,4 @@
-# Contur – demo
+# Nájomko – demo
 
 Slovenská aplikácia pre malých prenajímateľov (1 až 20 bytov): inzerát, záujemcovia, prihlášky, zmluvy, QR platby PAY by square, údržba, vyúčtovanie a daňový prehľad. Táto verzia je **demo**: beží len v prehliadači a všetky údaje sú vymyslené a uložené v localStorage.
 
@@ -76,11 +76,11 @@ src/
   features/     obrazovky podľa modulov
 ```
 
-Údaje idú cez jedno rozhranie `ConturRepository` (`src/data/repository.ts`). Pre ostrú verziu stačí napísať napr. `SupabaseRepository` s rovnakými metódami a vymeniť ho v `src/store/databaza.ts`.
+Údaje idú cez jedno rozhranie `NajomkoRepository` (`src/data/repository.ts`). Pre ostrú verziu stačí napísať napr. `SupabaseRepository` s rovnakými metódami a vymeniť ho v `src/store/databaza.ts`.
 
 ## Dôležité
 
-- Contur peniaze nikdy nedrží ani nepreposiela. QR kód PAY by square vedie platbu priamo na účet prenajímateľa.
+- Nájomko peniaze nikdy nedrží ani nepreposiela. QR kód PAY by square vedie platbu priamo na účet prenajímateľa.
 - V deme sa nič neodosiela (e-maily, SMS), nič sa nepripája k bankám ani portálom.
 - IBAN v deme je **ukážkový**. Na skúšku QR kódu ho môžete naskenovať v bankovej aplikácii, ale platbu **neodosielajte**.
 - Zmluvy a právne texty sú vzory. Pred použitím ich musí skontrolovať advokát.

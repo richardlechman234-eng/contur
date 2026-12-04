@@ -4,7 +4,7 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
-/* Farby Contur. Svetlý režim je predvolený. */
+/* Farby Nájomko. Svetlý režim je predvolený. */
 :root {
   --bg: #f5f4f1;
   --surface: #ffffff;

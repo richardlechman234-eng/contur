@@ -9,8 +9,8 @@ const sirky = (process.env.SIRKY ?? '375,1280').split(',').map(Number)
 const browser = await chromium.launch({ channel: 'chrome' })
 for (const w of sirky) {
   const page = await browser.newPage({ viewport: { width: w, height: 900 } })
-  if (!process.env.PREHLIADKA) await page.addInitScript(() => { localStorage.setItem('contur-prehliadka', '1'); localStorage.setItem('contur-info-sukromie', '1') })
-  if (process.env.TMAVY) await page.addInitScript(() => localStorage.setItem('contur-ui', JSON.stringify({ state: { tema: 'tmava', demoNajomnikId: 'n-kovac' }, version: 0 })))
+  if (!process.env.PREHLIADKA) await page.addInitScript(() => { localStorage.setItem('najomko-prehliadka', '1'); localStorage.setItem('najomko-info-sukromie', '1') })
+  if (process.env.TMAVY) await page.addInitScript(() => localStorage.setItem('najomko-ui', JSON.stringify({ state: { tema: 'tmava', demoNajomnikId: 'n-kovac' }, version: 0 })))
   for (const c of zoznam) {
     await page.goto(`${base}#${c}`)
     await page.waitForSelector('h1')

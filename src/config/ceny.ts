@@ -1,7 +1,7 @@
 /**
- * CENNÍK CONTUR
+ * CENNÍK NÁJOMKO
  * Ceny sú hypotéza. Zmeňte ich tu – stránka Cenník a nastavenia sa prispôsobia samé.
- * Nájomník za Contur nikdy neplatí.
+ * Nájomník za Nájomko nikdy neplatí.
  */
 export interface Plan {
   id: 'zdarma' | 'start' | 'plus'

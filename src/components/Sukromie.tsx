@@ -6,7 +6,7 @@ import { Dialog } from './ui/Dialog'
 
 /** Informačný pruh pri prvej návšteve. Nie je to súhlas – nesledujeme vás, preto nie je čo odsúhlasiť. */
 export function InfoSukromie({ nadNavigaciou = false }: { nadNavigaciou?: boolean }) {
-  const [videne, setVidene] = useState(() => citaj('contur-info-sukromie') === '1')
+  const [videne, setVidene] = useState(() => citaj('najomko-info-sukromie') === '1')
   if (videne) return null
   return (
     <div role="region" aria-label="Informácia o súkromí" className={`fixed inset-x-0 z-40 px-3 netlacit ${nadNavigaciou ? 'bottom-[calc(76px+env(safe-area-inset-bottom))] lg:bottom-4' : 'bottom-[max(12px,env(safe-area-inset-bottom))]'}`}>
@@ -15,7 +15,7 @@ export function InfoSukromie({ nadNavigaciou = false }: { nadNavigaciou?: boolea
           Nepoužívame cookies na sledovanie ani reklamu.{' '}
           <Link to="/pravne/cookies" className="inline-flex min-h-11 items-center font-semibold text-accent-ink underline underline-offset-4">Viac</Link>
         </p>
-        <Tlacidlo velkost="sm" varianta="secondary" onClick={() => { zapis('contur-info-sukromie', '1'); setVidene(true) }}>Rozumiem</Tlacidlo>
+        <Tlacidlo velkost="sm" varianta="secondary" onClick={() => { zapis('najomko-info-sukromie', '1'); setVidene(true) }}>Rozumiem</Tlacidlo>
       </div>
     </div>
   )
@@ -40,7 +40,7 @@ export function NastaveniaSukromia({ className = '' }: { className?: string }) {
           }
         >
           <div className="space-y-3">
-            <p>Nie je čo nastavovať. Contur nepoužíva cookies na sledovanie, reklamu ani analytiku.</p>
+            <p>Nie je čo nastavovať. Nájomko nepoužíva cookies na sledovanie, reklamu ani analytiku.</p>
             <p>Demo si ukladá údaje len vo vašom prehliadači. Môžete ich kedykoľvek vymazať, demo sa potom načíta odznova.</p>
             <Link to="/pravne/cookies" className="inline-flex min-h-11 items-center font-semibold text-accent-ink underline underline-offset-4" onClick={() => setOtvorene(false)}>Čo presne ukladáme</Link>
           </div>

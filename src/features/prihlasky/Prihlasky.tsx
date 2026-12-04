@@ -218,7 +218,7 @@ export default function Prihlasky() {
           </Karta>
           <p className="text-sm text-muted">
             Údaje neúspešných uchádzačov uchovávame najviac{' '}
-            {PRAVNE.vymazatNeuspesnychUchadzacovPoMesiacoch} mesiacov, potom ich Contur sám vymaže.
+            {PRAVNE.vymazatNeuspesnychUchadzacovPoMesiacoch} mesiacov, potom ich Nájomko sám vymaže.
           </p>
         </Sekcia>
       )}
@@ -266,7 +266,7 @@ function Preverovanie({ u }: { u: Uchadzac }) {
         ))}
       </ul>
       <Upozornenie ton="info" className="text-sm">
-        Demo: Contur sa do registrov nepripája. Výsledok kontroly zaškrtnete ručne.
+        Demo: Nájomko sa do registrov nepripája. Výsledok kontroly zaškrtnete ručne.
       </Upozornenie>
       <TextovePole
         label="Poznámka k prevereniu"

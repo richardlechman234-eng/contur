@@ -17,6 +17,6 @@ export const useUi = create<UiStav>()(
       nastavTemu: (tema) => set({ tema }),
       nastavNajomnika: (demoNajomnikId) => set({ demoNajomnikId }),
     }),
-    { name: 'contur-ui' },
+    { name: 'najomko-ui' },
   ),
 )

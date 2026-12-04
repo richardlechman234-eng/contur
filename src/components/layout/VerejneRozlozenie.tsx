@@ -40,7 +40,7 @@ export function VerejneRozlozenie({ children }: { children: ReactNode }) {
       <DemoPas />
       <header className="sticky top-0 z-30 border-b border-line bg-surface/95 backdrop-blur">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-2 sm:px-6">
-          <Link to="/" aria-label="Contur – úvod" className="inline-flex min-h-11 items-center"><Logo /></Link>
+          <Link to="/" aria-label="Nájomko – úvod" className="inline-flex min-h-11 items-center"><Logo /></Link>
           <nav aria-label="Hlavná" className="hidden md:block">
             <ul className="flex items-center gap-1">
               {ODKAZY.map((o) => <li key={o.id}><button type="button" className={odkaz} onClick={() => prejdi(o.id)}>{o.nazov}</button></li>)}

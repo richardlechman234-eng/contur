@@ -1,5 +1,5 @@
 /**
- * Dátový model Contur.
+ * Dátový model Nájomko.
  * Dátumy sú reťazce ISO "RRRR-MM-DD", časy ISO "RRRR-MM-DDTHH:mm".
  * Sumy sú v eurách ako čísla (2 desatinné miesta).
  */

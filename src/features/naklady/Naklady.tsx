@@ -321,7 +321,7 @@ function Dane() {
         v.popis,
         v.suma,
       ])
-    stiahniSubor(`contur-prehlad-${rok}.csv`, naCsv(riadky), 'text/csv')
+    stiahniSubor(`najomko-prehlad-${rok}.csv`, naCsv(riadky), 'text/csv')
   }
 
   return (

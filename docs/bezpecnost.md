@@ -4,7 +4,7 @@ Toto je plán, nie hotová implementácia. Demo nemá server ani databázu.
 
 ## Úlohy podľa GDPR
 - **Prenajímateľ** je prevádzkovateľ osobných údajov nájomníkov a uchádzačov.
-- **Contur** je sprostredkovateľ. S každým prenajímateľom uzavrie zmluvu o spracúvaní osobných údajov (čl. 28 GDPR), súčasťou registrácie.
+- **Nájomko** je sprostredkovateľ. S každým prenajímateľom uzavrie zmluvu o spracúvaní osobných údajov (čl. 28 GDPR), súčasťou registrácie.
 - Zoznam ďalších spracovateľov (hosting, e-mail, SMS) bude verejný a aktuálny.
 
 ## Infraštruktúra
@@ -38,7 +38,7 @@ Toto je plán, nie hotová implementácia. Demo nemá server ani databázu.
 - Zoznam úložísk prehliadača je v `src/config/ulozisko.ts` a zobrazuje sa na stránke Cookies. Pri každej novej položke ho treba doplniť.
 
 ## Platby
-- Len PAY by square na účet prenajímateľa. Contur peniaze nedrží ani nepreposiela (inak by potreboval licenciu NBS).
+- Len PAY by square na účet prenajímateľa. Nájomko peniaze nedrží ani nepreposiela (inak by potreboval licenciu NBS).
 - Import výpisu len zo súboru, ktorý nahrá prenajímateľ. Žiadne prístupy do internet bankingu.
 
 ## Pred spustením

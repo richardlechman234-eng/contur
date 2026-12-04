@@ -10,10 +10,10 @@ export interface KrokPrehliadky {
 
 /** Stav prehliadky. Spustiť znova: usePrehliadka.getState().spusti() */
 export const usePrehliadka = create<{ aktivna: boolean; spusti: () => void; ukonci: () => void }>((set) => ({
-  aktivna: citaj('contur-prehliadka') !== '1',
+  aktivna: citaj('najomko-prehliadka') !== '1',
   spusti: () => set({ aktivna: true }),
   ukonci: () => {
-    zapis('contur-prehliadka', '1')
+    zapis('najomko-prehliadka', '1')
     set({ aktivna: false })
   },
 }))

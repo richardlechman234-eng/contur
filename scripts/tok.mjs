@@ -6,7 +6,7 @@ import { chromium } from 'playwright-core'
 const base = process.argv[2] ?? 'http://localhost:5191/contur/'
 const browser = await chromium.launch({ channel: 'chrome' })
 const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } })
-await ctx.addInitScript(() => { localStorage.setItem('contur-prehliadka', '1'); localStorage.setItem('contur-info-sukromie', '1') })
+await ctx.addInitScript(() => { localStorage.setItem('najomko-prehliadka', '1'); localStorage.setItem('najomko-info-sukromie', '1') })
 const page = await ctx.newPage()
 const chyby = []
 page.on('console', (m) => m.type() === 'error' && chyby.push(m.text()))

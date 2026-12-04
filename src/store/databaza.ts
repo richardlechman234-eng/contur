@@ -27,7 +27,7 @@ function nacitajAleboVytvor(): Databaza {
   if (vymazanych > 0)
     db.aktivity.unshift({
       id: noveId('a-'),
-      kto: 'Contur (automaticky)',
+      kto: 'Nájomko (automaticky)',
       akcia: `Vymazal údaje ${vymazanych} neúspešných uchádzačov po uplynutí 6 mesiacov`,
       cas: teraz(),
     })

@@ -27,7 +27,7 @@ const browser = await chromium.launch({ channel: 'chrome' })
 let problemy = 0
 for (const w of sirky) {
   const ctx = await browser.newContext({ viewport: { width: w, height: 800 } })
-  await ctx.addInitScript(() => { localStorage.setItem('contur-prehliadka', '1'); localStorage.setItem('contur-info-sukromie', '1') })
+  await ctx.addInitScript(() => { localStorage.setItem('najomko-prehliadka', '1'); localStorage.setItem('najomko-info-sukromie', '1') })
   const page = await ctx.newPage()
   const chyby = []
   page.on('console', (m) => { if (m.type() === 'error' || m.type() === 'warning') chyby.push(`${m.type()}: ${m.text()}`) })

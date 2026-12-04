@@ -278,12 +278,12 @@ const KROKY: { nadpis: string; veta: string; obrazok: ReactNode }[] = [
 
 const OTAZKY = [
   [
-    'Drží Contur moje peniaze?',
-    'Nie. Nájomník platí priamo na váš účet. Contur len vytvorí QR kód a platbu spáruje.',
+    'Drží Nájomko moje peniaze?',
+    'Nie. Nájomník platí priamo na váš účet. Nájomko len vytvorí QR kód a platbu spáruje.',
   ],
   [
     'Je to ako Airbnb?',
-    'Nie. Contur je na dlhodobý nájom a nehľadá vám nájomníkov. Pomáha so všetkým, čo príde potom.',
+    'Nie. Nájomko je na dlhodobý nájom a nehľadá vám nájomníkov. Pomáha so všetkým, čo príde potom.',
   ],
   [
     'Pripája sa k mojej banke?',
@@ -306,7 +306,7 @@ export default function Uvod() {
     <VerejneRozlozenie>
       <section aria-labelledby="kto" className="mx-auto max-w-6xl px-4 pt-6 pb-12 sm:px-6 sm:pt-10">
         <h1 id="kto" className="text-[32px] leading-tight font-extrabold sm:text-5xl">
-          Ako vám Contur pomôže?
+          Ako vám Nájomko pomôže?
         </h1>
         <p className="mt-2 text-lg text-muted">Vyberte, kto ste. Demo je bez registrácie.</p>
         <div className="mt-6 grid gap-4 md:grid-cols-2 md:items-stretch">
@@ -387,7 +387,7 @@ export default function Uvod() {
           Cenník
         </h2>
         <p className="mt-2 text-base text-muted">
-          Realitka si za správu berie 10 až 15 % z nájmu. Contur má pevnú cenu.
+          Realitka si za správu berie 10 až 15 % z nájmu. Nájomko má pevnú cenu.
         </p>
         <div
           className="-mx-4 mt-6 overflow-x-auto px-4 pb-2 md:mx-0 md:overflow-visible md:px-0"

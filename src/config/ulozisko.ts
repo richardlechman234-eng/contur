@@ -1,9 +1,9 @@
-/** Všetky položky localStorage, ktoré Contur používa. Zobrazujú sa na stránke Cookies. */
+/** Všetky položky localStorage, ktoré Nájomko používa. Zobrazujú sa na stránke Cookies. */
 export const ULOZISKA = [
-  { kluc: 'contur-demo-v1', ucel: 'Údaje dema: byty, nájomníci, platby, dokumenty a vaše zmeny.', trvanie: 'Kým ich nevymažete', nevyhnutne: true },
-  { kluc: 'contur-ui', ucel: 'Zobrazenie: svetlý alebo tmavý režim a vybraný nájomník v deme.', trvanie: 'Kým ich nevymažete', nevyhnutne: false },
-  { kluc: 'contur-info-sukromie', ucel: 'Zapamätá si, že ste zavreli informáciu o súkromí.', trvanie: 'Kým ich nevymažete', nevyhnutne: false },
-  { kluc: 'contur-prehliadka', ucel: 'Zapamätá si, že ste videli úvodnú prehliadku.', trvanie: 'Kým ich nevymažete', nevyhnutne: false },
+  { kluc: 'najomko-demo-v1', ucel: 'Údaje dema: byty, nájomníci, platby, dokumenty a vaše zmeny.', trvanie: 'Kým ich nevymažete', nevyhnutne: true },
+  { kluc: 'najomko-ui', ucel: 'Zobrazenie: svetlý alebo tmavý režim a vybraný nájomník v deme.', trvanie: 'Kým ich nevymažete', nevyhnutne: false },
+  { kluc: 'najomko-info-sukromie', ucel: 'Zapamätá si, že ste zavreli informáciu o súkromí.', trvanie: 'Kým ich nevymažete', nevyhnutne: false },
+  { kluc: 'najomko-prehliadka', ucel: 'Zapamätá si, že ste videli úvodnú prehliadku.', trvanie: 'Kým ich nevymažete', nevyhnutne: false },
 ]
 
 export function citaj(kluc: string): string | null {

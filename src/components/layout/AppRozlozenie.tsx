@@ -51,7 +51,7 @@ export function AppRozlozenie({ spodna, skupiny, rola, domov, prepnut, prehliadk
 
       <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col border-r border-line bg-surface lg:flex netlacit">
         <div className="px-5 pt-4 pb-3">
-          <Link to={domov} aria-label="Contur – domov" className="inline-flex min-h-11 items-center"><Logo /></Link>
+          <Link to={domov} aria-label="Nájomko – domov" className="inline-flex min-h-11 items-center"><Logo /></Link>
           <p className="text-sm text-muted">Ste v deme ako: <strong className="text-ink">{rola}</strong></p>
           <Link to={prepnut.to} className="mt-2 flex min-h-11 items-center gap-2 rounded-[10px] border border-line-strong px-3 text-base font-semibold hover:bg-surface-2"><Repeat size={18} aria-hidden /> {prepnut.text}</Link>
         </div>
@@ -84,7 +84,7 @@ export function AppRozlozenie({ spodna, skupiny, rola, domov, prepnut, prehliadk
 
       <DemoPas />
       <header className="sticky top-0 z-20 flex items-center justify-between gap-2 border-b border-line bg-surface/95 px-4 py-1.5 backdrop-blur lg:hidden netlacit">
-        <Link to={domov} aria-label="Contur – domov" className="inline-flex min-h-11 items-center"><Logo /></Link>
+        <Link to={domov} aria-label="Nájomko – domov" className="inline-flex min-h-11 items-center"><Logo /></Link>
         <Link to={prepnut.to} className="inline-flex min-h-11 items-center gap-1.5 rounded-[10px] border border-line-strong px-3 text-base font-semibold"><Repeat size={16} aria-hidden /> {prepnut.text}</Link>
       </header>
 

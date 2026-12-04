@@ -36,7 +36,7 @@ export default function Spravy() {
       const v = vlakna.find((x) => x.id === s.vlakno)
       riadky.push([s.cas.replace('T', ' '), db.byty.find((b) => b.id === s.bytId)?.nazov ?? '', v?.meno ?? s.vlakno, s.od === 'prenajimatel' ? db.prenajimatel.meno : (v?.meno ?? s.od), s.text])
     }
-    stiahniSubor('contur-spravy.csv', naCsv(riadky), 'text/csv')
+    stiahniSubor('najomko-spravy.csv', naCsv(riadky), 'text/csv')
   }
 
   const zoznam = (

@@ -113,7 +113,7 @@ function Formular({ bytId }: { bytId: string }) {
             {(Object.keys(PORTALY) as Portal[]).map((p) => (
               <TlacidloKopirovat key={p} plnaSirka text={textPrePortal(byt, inz, p, odkaz)}>Kopírovať pre {PORTALY[p].nazov}</TlacidloKopirovat>
             ))}
-            <p className="text-sm text-muted">Text sa prispôsobí dĺžke a formátu portálu. Contur sa na portály nepripája, text vložíte sami.</p>
+            <p className="text-sm text-muted">Text sa prispôsobí dĺžke a formátu portálu. Nájomko sa na portály nepripája, text vložíte sami.</p>
           </Karta>
         </Sekcia>
         <Sekcia nadpis="Verejná stránka bytu">

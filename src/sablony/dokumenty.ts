@@ -225,7 +225,7 @@ export function textDokumentu(db: Databaza, d: Dokument, z?: Zmluva, byt?: Byt):
         { nadpis: 'Na čo údaje používame', odseky: ['Na uzavretie a plnenie nájomnej zmluvy, predpis a evidenciu platieb, vyúčtovanie služieb, riešenie porúch a plnenie daňových a účtovných povinností.'] },
         { nadpis: 'Aké údaje', odseky: ['Meno, dátum narodenia, kontaktné údaje, údaje o platbách, odpočty meračov a komunikáciu. Rodné číslo ani kópiu dokladu totožnosti nespracúvame.'] },
         { nadpis: 'Ako dlho', odseky: ['Počas trvania nájmu a potom len po dobu, ktorú vyžadujú účtovné a daňové predpisy. Ostatné údaje vymažeme po skončení nájmu a vyrovnaní.'] },
-        { nadpis: 'Kto ďalší ich spracúva', odseky: ['Poskytovateľ aplikácie Contur ako sprostredkovateľ (údaje uložené v EÚ). [Doplniť zoznam spracovateľov.]'] },
+        { nadpis: 'Kto ďalší ich spracúva', odseky: ['Poskytovateľ aplikácie Nájomko ako sprostredkovateľ (údaje uložené v EÚ). [Doplniť zoznam spracovateľov.]'] },
         { nadpis: 'Vaše práva', odseky: ['Prístup, oprava, vymazanie, obmedzenie spracúvania, prenosnosť a námietka. Sťažnosť môžete podať na Úrad na ochranu osobných údajov SR.'] },
       ]
     case 'domovy-poriadok':

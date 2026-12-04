@@ -52,6 +52,6 @@ export function podpisZmluvu(d: Databaza, zmluvaId: string, podpis: Podpis, dnes
     if (!d.predpisy.some((p) => p.zmluvaId === z.id && p.mesiac === m)) d.predpisy.push(vytvorPredpis(z, m, byt?.cislo ?? '000'))
     m = posunMesiac(m, 1)
   }
-  d.aktivity.unshift({ id: noveId('a-'), kto: 'Contur', akcia: `Zmluva s nájomníkom ${z.najomnikMeno} je podpísaná oboma stranami. Vznikol predpis platieb.`, cas: teraz() })
+  d.aktivity.unshift({ id: noveId('a-'), kto: 'Nájomko', akcia: `Zmluva s nájomníkom ${z.najomnikMeno} je podpísaná oboma stranami. Vznikol predpis platieb.`, cas: teraz() })
   return true
 }

@@ -6,7 +6,7 @@ import type { Databaza } from '../domain/typy'
  * Pre ostrú verziu stačí napísať napr. SupabaseRepository s rovnakými metódami
  * a vymeniť ho v store/databaza.ts.
  */
-export interface ConturRepository {
+export interface NajomkoRepository {
   nacitaj(): Databaza | null
   uloz(db: Databaza): void
   vymaz(): void
