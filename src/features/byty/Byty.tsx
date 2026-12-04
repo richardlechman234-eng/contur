@@ -45,7 +45,7 @@ export default function Byty() {
             return (
               <li key={b.id}>
                 <Link to={`/app/byty/${b.id}`} className="group block h-full">
-                  <Karta className="flex h-full flex-col p-4 transition-colors group-hover:border-line-strong">
+                  <Karta className="flex h-full flex-col p-4 transition-colors group-hover:border-line-strong hover:bg-surface-2">
                     <div className="flex items-start justify-between gap-3">
                       <div className="min-w-0">
                         <h2 className="font-bold">{b.nazov}</h2>

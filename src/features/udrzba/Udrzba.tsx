@@ -39,7 +39,7 @@ export default function Udrzba() {
             return (
               <li key={p.id}>
                 <button type="button" className="block h-full w-full text-left" onClick={() => setDetail(p.id)}>
-                  <Karta className="h-full space-y-2 p-4 hover:border-line-strong">
+                  <Karta className="h-full space-y-2 p-4 hover:border-line-strong hover:bg-surface-2">
                     <div className="flex flex-wrap items-start justify-between gap-2">
                       <div><p className="font-bold">{p.kategoria}</p><p className="text-sm text-muted">{byt?.nazov}</p></div>
                       <StitokStavu stav={p.stav} />

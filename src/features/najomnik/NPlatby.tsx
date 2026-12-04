@@ -24,7 +24,7 @@ export default function NPlatby() {
           {zoznam.map((x) => (
             <li key={x.predpis.id}>
               <button type="button" className="block w-full text-left" onClick={() => setOtvoreny(x.predpis.id)}>
-                <Karta className="flex items-center justify-between gap-3 p-4 hover:border-line-strong">
+                <Karta className="flex items-center justify-between gap-3 p-4 hover:border-line-strong hover:bg-surface-2">
                   <span><span className="block font-semibold capitalize">{mesiac(x.predpis.mesiac)}</span><span className="num text-sm text-muted">{eur(x.predpis.suma)} · splatné {datum(x.predpis.splatnost)}</span></span>
                   <StitokPredpisu stav={x.stav} />
                 </Karta>

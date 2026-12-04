@@ -217,7 +217,7 @@ export default function NDomov() {
             <li key={a.to}>
               <Link
                 to={a.to}
-                className="flex min-h-24 flex-col justify-between rounded-card border border-line bg-surface p-4 font-semibold hover:border-line-strong"
+                className="flex min-h-24 flex-col justify-between rounded-card border border-line bg-surface p-4 font-semibold hover:border-line-strong hover:bg-surface-2"
               >
                 <a.ikona size={24} className="text-accent-ink" aria-hidden />
                 {a.nazov}

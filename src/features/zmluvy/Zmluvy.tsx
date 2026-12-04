@@ -39,7 +39,7 @@ export default function Zmluvy() {
               return (
                 <li key={z.id}>
                   <Link to={`/app/zmluvy/${z.id}`} className="block">
-                    <Karta className="p-4 hover:border-line-strong">
+                    <Karta className="p-4 hover:border-line-strong hover:bg-surface-2">
                       <div className="flex items-start justify-between gap-2">
                         <div className="min-w-0"><p className="font-bold">{z.najomnikMeno}</p><p className="text-sm text-muted">{byt?.nazov}</p></div>
                         <Stitok ton={z.stav === 'podpisana' ? 'ok' : z.stav === 'navrh' ? 'accent' : 'neutral'}>{z.stav === 'podpisana' ? 'Platná' : z.stav === 'navrh' ? 'Návrh – čaká na podpis' : 'Ukončená'}</Stitok>
@@ -58,7 +58,7 @@ export default function Zmluvy() {
         <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {SABLONY.map((s) => (
             <li key={s.typ}>
-              <button type="button" onClick={() => setSablona(s.typ)} className="flex h-full w-full items-start gap-3 rounded-card border border-line bg-surface p-4 text-left hover:border-line-strong">
+              <button type="button" onClick={() => setSablona(s.typ)} className="flex h-full w-full items-start gap-3 rounded-card border border-line bg-surface p-4 text-left hover:border-line-strong hover:bg-surface-2">
                 <s.ikona size={22} className="mt-0.5 shrink-0 text-accent-ink" aria-hidden />
                 <span><span className="block font-semibold">{s.nazov}</span><span className="block text-sm text-muted">{s.popis}</span></span>
               </button>

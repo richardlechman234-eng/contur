@@ -1,5 +1,5 @@
 import type { ComponentType, ReactNode } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import {
   AlertCircle,
   Wrench,
@@ -144,9 +144,14 @@ function KartaRoly({
   pozadie,
   doplnok,
 }: KartaProps) {
+  const navigate = useNavigate()
   return (
     <article
-      className={`relative flex h-full flex-col overflow-hidden rounded-[20px] border border-line p-5 sm:p-7 ${pozadie}`}
+      onClick={(e) => {
+        // celá karta je klikateľná; vnútorné odkazy a tlačidlá fungujú samostatne
+        if (!(e.target as HTMLElement).closest('a, button')) navigate(kam)
+      }}
+      className={`relative flex h-full cursor-pointer flex-col overflow-hidden rounded-[20px] border border-line p-5 transition-[filter,border-color] hover:border-line-strong hover:brightness-[0.97] sm:p-7 ${pozadie}`}
     >
       <Vrstevnice className="pointer-events-none absolute -right-48 -bottom-24 w-[560px] opacity-70" />
       <div className="relative flex flex-1 flex-col">

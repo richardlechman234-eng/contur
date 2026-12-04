@@ -214,7 +214,7 @@ function KartaPredpisu({
 }) {
   return (
     <button type="button" onClick={otvor} className="block w-full text-left">
-      <Karta className="p-4 transition-colors hover:border-line-strong">
+      <Karta className="p-4 transition-colors hover:border-line-strong hover:bg-surface-2">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
             <p className="font-bold">{nazov}</p>
