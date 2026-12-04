@@ -30,7 +30,7 @@ export default function SpatnaVazba() {
       <Karta className="p-4 sm:p-5">
         <form className="space-y-4" onSubmit={(e) => { e.preventDefault(); odosli() }}>
           <fieldset>
-            <legend className="mb-2 text-[15px] font-semibold">Ako by ste Contur ohodnotili? (nepovinné)</legend>
+            <legend className="mb-2 text-base font-semibold">Ako by ste Contur ohodnotili? (nepovinné)</legend>
             <div className="flex gap-2">
               {[1, 2, 3, 4, 5].map((n) => (
                 <label key={n} className={`grid size-12 cursor-pointer place-items-center rounded-[12px] border font-bold ${hodnotenie === n ? 'border-accent bg-accent-soft text-accent-ink' : 'border-line-strong'}`}>

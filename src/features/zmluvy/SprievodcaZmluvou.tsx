@@ -12,6 +12,7 @@ import { Tlacidlo } from '../../components/ui/Button'
 import { Pole, TextovePole, Vyber } from '../../components/ui/Pole'
 import { Upozornenie } from '../../components/ui/Stavy'
 import { TextClankov } from '../../components/Dokument'
+import { Vysvetlivka } from '../../components/ui/Vysvetlivka'
 
 const KROKY = [
   'Typ nájmu',
@@ -48,6 +49,7 @@ export default function SprievodcaZmluvou() {
     datumNarodenia: u?.prihlaska?.datumNarodenia ?? '',
     email: u?.email ?? '',
     telefon: u?.telefon ?? '',
+    pocetOsob: String(u?.prihlaska?.pocetOsob ?? 1),
     od: u?.prihlaska?.nastahovanie ?? den,
     urcita: true,
     do: pridajMesiace(u?.prihlaska?.nastahovanie ?? den, 12),
@@ -93,6 +95,10 @@ export default function SprievodcaZmluvou() {
     zalohy: zalohyCisla,
     splatnostDen: Math.min(28, Math.max(1, Math.round(cislo(f.splatnostDen) || 10))),
     zabezpeka: zabezpeka || 0,
+    zabezpekaZlozena: f.od,
+    pocetOsob: Math.max(1, Math.round(cislo(f.pocetOsob) || 1)),
+    vypovednaLehota: 3,
+    drobneOpravyDo: 50,
     zvierata: f.zvierata,
     fajcenie: f.fajcenie,
     udrzba: f.udrzba,
@@ -184,7 +190,11 @@ export default function SprievodcaZmluvou() {
       <p className="mb-1 text-sm font-semibold text-muted">
         Krok {krok + 1} z {KROKY.length}
       </p>
-      <h2 className="mb-4 text-xl font-bold">{KROKY[krok]}</h2>
+      <h2 className="mb-4 text-xl font-bold">
+        {KROKY[krok]}
+        {krok === 3 && <Vysvetlivka pojem="zalohy" />}
+        {krok === 4 && <Vysvetlivka pojem="zabezpeka" />}
+      </h2>
 
       <form
         onSubmit={(e) => {
@@ -280,6 +290,7 @@ export default function SprievodcaZmluvou() {
                 onChange={(e) => nastav('telefon', e.target.value)}
                 chyba={chyby.telefon}
               />
+              <Pole label="Počet osôb, ktoré budú byt užívať" inputMode="numeric" value={f.pocetOsob} onChange={(e) => nastav('pocetOsob', e.target.value)} />
             </>
           )}
           {krok === 2 && (
@@ -292,7 +303,7 @@ export default function SprievodcaZmluvou() {
                 chyba={chyby.od}
               />
               <fieldset className="space-y-2">
-                <legend className="mb-1 text-[15px] font-semibold">Doba nájmu</legend>
+                <legend className="mb-1 text-base font-semibold">Doba nájmu</legend>
                 {[
                   { v: true, n: 'Na dobu určitú' },
                   { v: false, n: 'Na dobu neurčitú' },
@@ -361,7 +372,7 @@ export default function SprievodcaZmluvou() {
                 onChange={(e) => nastav('splatnostDen', e.target.value)}
                 chyba={chyby.splatnostDen}
               />
-              <p className="text-[15px]">
+              <p className="text-base">
                 Spolu mesačne:{' '}
                 <strong className="num">
                   {eur((najom || 0) + Object.values(zalohyCisla).reduce((s, v) => s + (v ?? 0), 0))}
@@ -428,7 +439,7 @@ export default function SprievodcaZmluvou() {
             </>
           )}
           {krok === 6 && (
-            <div className="rounded-[12px] border border-line bg-white p-4 text-[15px] text-[#1B1F22]">
+            <div className="rounded-[12px] border border-line bg-white p-4 text-base text-[#1B1F22]">
               <p className="mb-3 rounded-lg bg-[#FBF0E1] px-3 py-2 text-sm font-semibold text-[#92400E]">
                 {PRAVNE.upozornenieVzor}
               </p>

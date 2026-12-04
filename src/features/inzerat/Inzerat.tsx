@@ -73,7 +73,7 @@ function Formular({ bytId }: { bytId: string }) {
             <Vyber label="Fajčenie" value={inz.fajcenie} onChange={(e) => setInz({ ...inz, fajcenie: e.target.value as TInzerat['fajcenie'] })}><option value="nie">Nie</option><option value="ano">Áno</option></Vyber>
           </div>
           <div>
-            <p className="mb-2 text-[15px] font-semibold">Fotky</p>
+            <p className="mb-2 text-base font-semibold">Fotky</p>
             <ul className="grid grid-cols-3 gap-2">
               {inz.fotky.map((f, i) => <li key={i}><FotkaZastupna popis={f} className="text-[13px]" /></li>)}
               <li>
@@ -85,8 +85,8 @@ function Formular({ bytId }: { bytId: string }) {
             </ul>
           </div>
           <div>
-            <p className="mb-1 text-[15px] font-semibold">Kontrolný zoznam</p>
-            <ul className="grid grid-cols-2 gap-1 text-[15px]">
+            <p className="mb-1 text-base font-semibold">Kontrolný zoznam</p>
+            <ul className="grid grid-cols-2 gap-1 text-base">
               {KONTROLNY_ZOZNAM_INZERATU.map((k) => (
                 <li key={k.id} className={`flex items-center gap-2 ${hotove[k.id] ? 'text-ok-ink' : 'text-muted'}`}>{hotove[k.id] ? <CircleCheck size={18} aria-hidden /> : <Circle size={18} aria-hidden />}{k.text}<span className="sr-only">{hotove[k.id] ? ' – vyplnené' : ' – chýba'}</span></li>
               ))}
@@ -104,7 +104,7 @@ function Formular({ bytId }: { bytId: string }) {
         <Sekcia nadpis="Text inzerátu">
           <Karta className="space-y-4 p-4">
             <Zalozky label="Variant textu" hodnota={variant} zmen={setVariant} moznosti={[{ id: 'vecny', nazov: 'Vecný' }, { id: 'priatelsky', nazov: 'Priateľský' }, { id: 'kratky', nazov: 'Krátky' }]} />
-            <pre className="max-h-80 overflow-auto rounded-[12px] bg-surface-2 p-3 font-sans text-[15px] whitespace-pre-wrap">{generujInzerat(byt, inz, variant)}</pre>
+            <pre className="max-h-80 overflow-auto rounded-[12px] bg-surface-2 p-3 font-sans text-base whitespace-pre-wrap">{generujInzerat(byt, inz, variant)}</pre>
             <p className="flex items-start gap-2 text-sm text-muted"><Sparkles size={16} className="mt-0.5 shrink-0" aria-hidden /> Texty teraz skladáme zo šablón. Neskôr tu bude návrh pomocou AI.</p>
           </Karta>
         </Sekcia>
@@ -118,7 +118,7 @@ function Formular({ bytId }: { bytId: string }) {
         </Sekcia>
         <Sekcia nadpis="Verejná stránka bytu">
           <Karta className="space-y-3 p-4">
-            <p className="text-[15px]">Záujemcovia si na nej vyberú termín obhliadky a pošlú prihlášku.</p>
+            <p className="text-base">Záujemcovia si na nej vyberú termín obhliadky a pošlú prihlášku.</p>
             <p className="rounded-lg bg-surface-2 px-3 py-2 font-mono text-sm break-all">{odkaz}</p>
             <div className="flex flex-col gap-2 sm:flex-row">
               <TlacidloKopirovat text={odkaz}>Kopírovať odkaz</TlacidloKopirovat>

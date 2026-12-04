@@ -9,13 +9,13 @@ import {
   XAxis,
   YAxis,
 } from 'recharts'
-import { Plus, Receipt, Download, Trash2 } from 'lucide-react'
+import { Plus, Receipt, Download, Trash2, ChevronDown } from 'lucide-react'
 import { useDb } from '../../store/databaza'
 import { dnes, mesiacZ, posunMesiac } from '../../domain/datumy'
 import { eur, datum, cislo, mesiac, mesiacKratko, percento } from '../../domain/format'
 import { noveId } from '../../domain/id'
 import { danovyPrehlad, vynosBytu } from '../../domain/vypocty/dane'
-import { NAZVY_KATEGORII, type KategoriaVydavku, type Databaza } from '../../domain/typy'
+import { NAZVY_KATEGORII, type KategoriaVydavku, type Databaza, type Vydavok } from '../../domain/typy'
 import { PRAVNE } from '../../config/pravne'
 import { Hlavicka, Karta, Sekcia } from '../../components/ui/Karta'
 import { Tlacidlo } from '../../components/ui/Button'
@@ -36,11 +36,31 @@ function prijmy(db: Databaza, od: string, do_: string, bytId?: string) {
     .reduce((s, p) => s + p.suma, 0)
 }
 
+function SuhrnRoka() {
+  const db = useDb((s) => s.db)
+  const rok = dnes().slice(0, 4)
+  const p = prijmy(db, `${rok}-01-01`, `${rok}-12-31`)
+  const v = db.vydavky.filter((x) => x.datum.startsWith(rok)).reduce((s, x) => s + x.suma, 0)
+  return (
+    <section aria-label={`Súhrn roka ${rok}`}>
+      <dl className="grid grid-cols-3 gap-2">
+        {[['Príjmy', p, 'text-ok-ink'], ['Výdavky', v, ''], ['Zisk', p - v, p - v < 0 ? 'text-err-ink' : '']].map(([n, x, c]) => (
+          <Karta key={n as string} className="px-2 py-3 text-center">
+            <dt className="text-[13px] text-muted">{n as string} {rok}</dt>
+            <dd className={`num mt-0.5 text-base font-bold sm:text-xl ${c}`}>{eur(x as number)}</dd>
+          </Karta>
+        ))}
+      </dl>
+    </section>
+  )
+}
+
 export default function Naklady() {
   const [zal, setZal] = useState<Zal>('vydavky')
   return (
     <div className="space-y-5">
-      <Hlavicka nadpis="Náklady a dane" />
+      <Hlavicka nadpis="Náklady a dane" popis="Výdavky za byty a podklad pre daňové priznanie." />
+      <SuhrnRoka />
       <Zalozky
         label="Časti"
         hodnota={zal}
@@ -58,6 +78,26 @@ export default function Naklady() {
   )
 }
 
+function RiadokVydavku({ v, db, ukazDoklad, zmaz }: { v: Vydavok; db: Databaza; ukazDoklad: (d: string) => void; zmaz: () => void }) {
+  return (
+    <li className="flex items-center gap-2 px-4 py-2.5">
+      <div className="min-w-0 flex-1">
+        <p className="font-medium">{v.popis}</p>
+        <p className="text-sm text-muted">{datum(v.datum)} · {NAZVY_KATEGORII[v.kategoria]} · {db.byty.find((b) => b.id === v.bytId)?.mesto}</p>
+      </div>
+      <span className="num font-semibold">{eur(v.suma)}</span>
+      {v.doklad ? (
+        <button type="button" className="grid size-11 place-items-center rounded-full text-ok-ink hover:bg-surface-2" aria-label={`Zobraziť doklad: ${v.popis}`} onClick={() => ukazDoklad(v.doklad!)}><Receipt size={18} /></button>
+      ) : (
+        <span className={`grid size-11 place-items-center text-sm font-bold ${v.bezDokladuOk ? 'text-muted' : 'text-warn-ink'}`} title={v.bezDokladuOk ? 'Bez dokladu (trvalý príkaz)' : 'Chýba doklad'}>
+          <span aria-hidden>{v.bezDokladuOk ? '–' : '!'}</span><span className="sr-only">{v.bezDokladuOk ? 'Bez dokladu' : 'Chýba doklad'}</span>
+        </span>
+      )}
+      <button type="button" className="grid size-11 place-items-center rounded-full text-muted hover:bg-surface-2" aria-label={`Zmazať výdavok ${v.popis}`} onClick={zmaz}><Trash2 size={18} /></button>
+    </li>
+  )
+}
+
 function Vydavky() {
   const db = useDb((s) => s.db)
   const zmen = useDb((s) => s.zmen)
@@ -65,102 +105,54 @@ function Vydavky() {
   const [kat, setKat] = useState('')
   const [novy, setNovy] = useState(false)
   const [doklad, setDoklad] = useState<string | null>(null)
-  const zoznam = db.vydavky
-    .filter((v) => (!byt || v.bytId === byt) && (!kat || v.kategoria === kat))
-    .sort((a, b) => b.datum.localeCompare(a.datum))
-  const spolu = zoznam.reduce((s, v) => s + v.suma, 0)
+  const zoznam = db.vydavky.filter((v) => (!byt || v.bytId === byt) && (!kat || v.kategoria === kat)).sort((a, b) => b.datum.localeCompare(a.datum))
+  const mesiace = Array.from(new Set(zoznam.map((v) => v.datum.slice(0, 7))))
+  const zmaz = (v: Vydavok) => zmen((d) => { d.vydavky = d.vydavky.filter((x) => x.id !== v.id) }, { toast: 'Výdavok je zmazaný.', aktivita: `Zmazal výdavok „${v.popis}“` })
+
   return (
     <div className="space-y-4">
       <div className="grid gap-3 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
-        <Vyber label="Byt" value={byt} onChange={(e) => setByt(e.target.value)}>
-          <option value="">Všetky byty</option>
-          {db.byty.map((b) => (
-            <option key={b.id} value={b.id}>
-              {b.nazov}
-            </option>
-          ))}
-        </Vyber>
-        <Vyber label="Kategória" value={kat} onChange={(e) => setKat(e.target.value)}>
-          <option value="">Všetky kategórie</option>
-          {(Object.keys(NAZVY_KATEGORII) as KategoriaVydavku[]).map((k) => (
-            <option key={k} value={k}>
-              {NAZVY_KATEGORII[k]}
-            </option>
-          ))}
-        </Vyber>
-        <Tlacidlo ikona={<Plus size={18} />} onClick={() => setNovy(true)}>
-          Pridať výdavok
-        </Tlacidlo>
+        <Vyber label="Byt" value={byt} onChange={(e) => setByt(e.target.value)}><option value="">Všetky byty</option>{db.byty.map((b) => <option key={b.id} value={b.id}>{b.nazov}</option>)}</Vyber>
+        <Vyber label="Kategória" value={kat} onChange={(e) => setKat(e.target.value)}><option value="">Všetky kategórie</option>{(Object.keys(NAZVY_KATEGORII) as KategoriaVydavku[]).map((k) => <option key={k} value={k}>{NAZVY_KATEGORII[k]}</option>)}</Vyber>
+        <Tlacidlo ikona={<Plus size={18} />} onClick={() => setNovy(true)}>Pridať výdavok</Tlacidlo>
       </div>
-      <p className="text-[15px]">
-        Spolu: <strong className="num">{eur(spolu)}</strong> ({zoznam.length} položiek)
-      </p>
-      {zoznam.length === 0 ? (
-        <Prazdne
-          nadpis="Žiadne výdavky"
-          text="Zapisujte opravy, fond opráv, poistenie a dane. Budú podkladom pre daňové priznanie."
-        />
-      ) : (
-        <Karta>
-          <ul className="divide-y divide-line">
-            {zoznam.map((v) => (
-              <li key={v.id} className="flex items-center gap-3 px-4 py-3">
-                <div className="min-w-0 flex-1">
-                  <p className="font-medium">{v.popis}</p>
-                  <p className="text-sm text-muted">
-                    {datum(v.datum)} · {NAZVY_KATEGORII[v.kategoria]} ·{' '}
-                    {db.byty.find((b) => b.id === v.bytId)?.mesto}
-                  </p>
-                </div>
-                <span className="num font-semibold">{eur(v.suma)}</span>
-                {v.doklad ? (
-                  <button
-                    type="button"
-                    className="grid size-11 place-items-center rounded-full text-ok-ink hover:bg-surface-2"
-                    aria-label="Zobraziť doklad"
-                    onClick={() => setDoklad(v.doklad!)}
-                  >
-                    <Receipt size={18} />
-                  </button>
-                ) : (
-                  <span
-                    className="grid size-11 place-items-center text-muted"
-                    title={v.bezDokladuOk ? 'Bez dokladu (trvalý príkaz)' : 'Chýba doklad'}
-                  >
-                    <span className="sr-only">
-                      {v.bezDokladuOk ? 'Bez dokladu' : 'Chýba doklad'}
-                    </span>
-                    {v.bezDokladuOk ? '–' : '!'}
-                  </span>
-                )}
-                <button
-                  type="button"
-                  className="grid size-11 place-items-center rounded-full text-muted hover:bg-surface-2"
-                  aria-label={`Zmazať výdavok ${v.popis}`}
-                  onClick={() =>
-                    zmen(
-                      (d) => {
-                        d.vydavky = d.vydavky.filter((x) => x.id !== v.id)
-                      },
-                      { toast: 'Výdavok je zmazaný.', aktivita: `Zmazal výdavok „${v.popis}“` },
-                    )
-                  }
-                >
-                  <Trash2 size={18} />
-                </button>
-              </li>
-            ))}
-          </ul>
-        </Karta>
+      {zoznam.length === 0 ? <Prazdne nadpis="Zatiaľ tu nič nie je" text="Zapisujte opravy, fond opráv, poistenie a dane. Budú podkladom pre daňové priznanie." akcia={<Tlacidlo onClick={() => setNovy(true)}>Pridať prvý výdavok</Tlacidlo>} /> : (
+        <div className="space-y-3">
+          {mesiace.map((m, i) => {
+            const polozky = zoznam.filter((v) => v.datum.startsWith(m))
+            const opakovane = polozky.filter((v) => v.kategoria === 'fond-oprav' && v.bezDokladuOk)
+            const ostatne = polozky.filter((v) => !opakovane.includes(v))
+            const spolu = polozky.reduce((s, v) => s + v.suma, 0)
+            return (
+              <details key={m} open={i < 3} className="group rounded-card border border-line bg-surface">
+                <summary className="flex min-h-14 cursor-pointer items-center justify-between gap-3 px-4 py-2">
+                  <span><span className="block font-bold capitalize">{mesiac(m)}</span><span className="text-sm text-muted">{polozky.length} {polozky.length === 1 ? 'položka' : polozky.length < 5 ? 'položky' : 'položiek'}</span></span>
+                  <span className="flex items-center gap-2"><span className="num font-bold">{eur(spolu)}</span><ChevronDown size={20} aria-hidden className="text-muted transition-transform group-open:rotate-180" /></span>
+                </summary>
+                <ul className="divide-y divide-line border-t border-line">
+                  {opakovane.length > 0 && (
+                    <li>
+                      <details className="group/op">
+                        <summary className="flex min-h-14 cursor-pointer items-center gap-2 px-4 py-2.5">
+                          <span className="min-w-0 flex-1"><span className="block font-medium">Fond opráv, mesačne, {opakovane.length} {opakovane.length === 1 ? 'byt' : opakovane.length < 5 ? 'byty' : 'bytov'}</span><span className="text-sm text-muted">Trvalý príkaz správcovi domu · rozbaliť</span></span>
+                          <span className="num font-semibold">{eur(opakovane.reduce((s, v) => s + v.suma, 0))}</span>
+                          <ChevronDown size={18} aria-hidden className="text-muted transition-transform group-open/op:rotate-180" />
+                        </summary>
+                        <ul className="divide-y divide-line bg-surface-2">{opakovane.map((v) => <RiadokVydavku key={v.id} v={v} db={db} ukazDoklad={setDoklad} zmaz={() => zmaz(v)} />)}</ul>
+                      </details>
+                    </li>
+                  )}
+                  {ostatne.map((v) => <RiadokVydavku key={v.id} v={v} db={db} ukazDoklad={setDoklad} zmaz={() => zmaz(v)} />)}
+                </ul>
+              </details>
+            )
+          })}
+        </div>
       )}
       {novy && <NovyVydavok zavri={() => setNovy(false)} />}
       {doklad && (
         <Dialog otvoreny zatvor={() => setDoklad(null)} nadpis="Doklad">
-          {doklad === 'demo' ? (
-            <p className="text-muted">V deme je doklad len označený ako priložený.</p>
-          ) : (
-            <img src={doklad} alt="Doklad k výdavku" className="w-full rounded-lg" />
-          )}
+          {doklad === 'demo' ? <p className="text-muted">V deme je doklad len označený ako priložený.</p> : <img src={doklad} alt="Doklad k výdavku" className="w-full rounded-lg" />}
         </Dialog>
       )}
     </div>
@@ -354,7 +346,7 @@ function Dane() {
       </Upozornenie>
       <TlacovyDokument nadpis={`Príjmy a výdavky z prenájmu za rok ${rok}`} vzor={false}>
         <p className="mb-3">Prenajímateľ: {db.prenajimatel.meno}</p>
-        <table className="w-full text-[15px]">
+        <table className="w-full text-base">
           <caption className="sr-only">Daňový prehľad</caption>
           <tbody>
             {[
@@ -376,7 +368,7 @@ function Dane() {
           </tbody>
         </table>
         <h3 className="mt-5 mb-1 font-bold">Výdavky podľa kategórií</h3>
-        <table className="w-full text-[15px]">
+        <table className="w-full text-base">
           <tbody>
             {Object.entries(d.vydavkyPodlaKategorii).map(([k, v]) => (
               <tr key={k} className="border-b border-[#ddd]">
@@ -387,7 +379,7 @@ function Dane() {
           </tbody>
         </table>
         <h3 className="mt-5 mb-1 font-bold">Podľa bytov</h3>
-        <table className="w-full text-[15px]">
+        <table className="w-full text-base">
           <thead>
             <tr className="text-left">
               <th className="py-1">Byt</th>
@@ -450,7 +442,7 @@ function Grafy() {
       >
         <Karta className="p-3 sm:p-4">
           {tabulka ? (
-            <table className="w-full text-[15px]">
+            <table className="w-full text-base">
               <caption className="sr-only">Príjmy a výdavky po mesiacoch</caption>
               <thead>
                 <tr className="text-left">

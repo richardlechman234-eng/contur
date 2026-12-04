@@ -28,6 +28,7 @@ export default function BytDetail() {
   const den = useMemo(() => dnes(), [])
   const [odpocetPre, setOdpocetPre] = useState<Merac | null>(null)
   const [novaPolozka, setNovaPolozka] = useState(false)
+  const [rozbalene, setRozbalene] = useState<string[]>([])
   const byt = db.byty.find((b) => b.id === id)
 
   if (!byt)
@@ -55,7 +56,7 @@ export default function BytDetail() {
       <div>
         <Link
           to="/app/byty"
-          className="mb-2 inline-flex min-h-11 items-center gap-1 text-[15px] font-semibold text-muted hover:text-ink"
+          className="mb-2 inline-flex min-h-11 items-center gap-1 text-base font-semibold text-muted hover:text-ink"
         >
           <ArrowLeft size={18} aria-hidden /> Byty
         </Link>
@@ -114,7 +115,7 @@ export default function BytDetail() {
 
         <Sekcia nadpis="Nájom a nájomník">
           <Karta className="space-y-4 p-4">
-            <dl className="space-y-1.5 text-[15px]">
+            <dl className="space-y-1.5 text-base">
               <div className="flex justify-between">
                 <dt>Nájomné</dt>
                 <dd className="num font-semibold">{eur(zmluva?.najom ?? byt.najom)}</dd>
@@ -146,7 +147,7 @@ export default function BytDetail() {
                 </p>
                 {zmluva && (
                   <Link
-                    className="mt-2 inline-flex min-h-11 items-center text-[15px] font-semibold text-accent-ink underline underline-offset-4"
+                    className="mt-2 inline-flex min-h-11 items-center text-base font-semibold text-accent-ink underline underline-offset-4"
                     to={`/app/zmluvy/${zmluva.id}`}
                   >
                     Otvoriť zmluvu
@@ -191,7 +192,7 @@ export default function BytDetail() {
                     {odpocty.length === 0 ? (
                       <p className="mt-3 text-sm text-muted">Zatiaľ bez odpočtu.</p>
                     ) : (
-                      <table className="mt-3 w-full text-[15px]">
+                      <table className="mt-3 w-full text-base">
                         <caption className="sr-only">
                           História odpočtov – {NAZVY_MERACOV[m.typ]}
                         </caption>
@@ -203,7 +204,7 @@ export default function BytDetail() {
                           </tr>
                         </thead>
                         <tbody>
-                          {odpocty.slice(0, 4).map((o) => (
+                          {odpocty.slice(0, rozbalene.includes(m.id) ? undefined : 2).map((o) => (
                             <tr key={o.id} className="border-t border-line">
                               <td className="num py-1.5">{datum(o.datum)}</td>
                               <td className="num py-1.5 text-right font-semibold">
@@ -216,6 +217,11 @@ export default function BytDetail() {
                           ))}
                         </tbody>
                       </table>
+                    )}
+                    {odpocty.length > 2 && (
+                      <button type="button" className="mt-1 inline-flex min-h-11 items-center text-base font-semibold text-accent-ink" aria-expanded={rozbalene.includes(m.id)} onClick={() => setRozbalene((r) => (r.includes(m.id) ? r.filter((x) => x !== m.id) : [...r, m.id]))}>
+                        {rozbalene.includes(m.id) ? 'Zobraziť menej' : `Zobraziť všetky (${odpocty.length})`}
+                      </button>
                     )}
                   </Karta>
                 </li>
@@ -302,7 +308,7 @@ export default function BytDetail() {
                   className="flex flex-wrap items-center justify-between gap-2 px-4 py-3"
                 >
                   <span className="font-medium">{h.meno}</span>
-                  <span className="num text-[15px] text-muted">
+                  <span className="num text-base text-muted">
                     {datum(h.od)} – {h.do ? datum(h.do) : 'doteraz'}{' '}
                     {h.aktivny && (
                       <Stitok ton="ok" className="ml-1">

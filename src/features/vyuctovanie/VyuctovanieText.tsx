@@ -15,7 +15,7 @@ export function VyuctovanieText({ vyuctovanie: v }: { vyuctovanie: Vyuctovanie }
       <p>Prenajímateľ: {db.prenajimatel.meno} · Nájomca: {z?.najomnikMeno} · Byt: {byt?.adresa}, {byt?.mesto}</p>
       <p>Obdobie: 1. 1. – 31. 12. {v.rok}</p>
       <div className="overflow-x-auto">
-        <table className="w-full min-w-[420px] text-[15px]">
+        <table className="w-full min-w-[420px] text-base">
           <caption className="sr-only">Vyúčtovanie podľa položiek</caption>
           <thead><tr className="border-b-2 border-[#1B1F22] text-left"><th className="py-1.5 pr-2">Položka</th><th className="py-1.5 text-right">Zálohy</th><th className="py-1.5 text-right">Náklady</th><th className="py-1.5 text-right">Rozdiel</th></tr></thead>
           <tbody>
@@ -37,7 +37,7 @@ export function VyuctovanieText({ vyuctovanie: v }: { vyuctovanie: Vyuctovanie }
       {v.odpocty.length > 0 && (
         <div>
           <h3 className="mb-1 font-bold">Odpočty meračov</h3>
-          <ul className="text-[15px]">
+          <ul className="text-base">
             {v.odpocty.map((o) => {
               const m = db.merace.find((x) => x.id === o.meracId)
               return m ? <li key={o.meracId}>{NAZVY_MERACOV[m.typ]}: {o.zaciatok.toLocaleString('sk-SK')} → {o.koniec.toLocaleString('sk-SK')} {JEDNOTKY_MERACOV[m.typ]} (spotreba {(Math.round((o.koniec - o.zaciatok) * 10) / 10).toLocaleString('sk-SK')})</li> : null
@@ -47,7 +47,7 @@ export function VyuctovanieText({ vyuctovanie: v }: { vyuctovanie: Vyuctovanie }
       )}
       <div>
         <h3 className="mb-1 font-bold">Návrh nových mesačných záloh</h3>
-        <p className="text-[15px]">{Object.entries(r.noveZalohyMesacne).map(([t, s]) => `${NAZVY_ZALOH[t as keyof typeof NAZVY_ZALOH]}: ${eur(s ?? 0)}`).join(' · ')}</p>
+        <p className="text-base">{Object.entries(r.noveZalohyMesacne).map(([t, s]) => `${NAZVY_ZALOH[t as keyof typeof NAZVY_ZALOH]}: ${eur(s ?? 0)}`).join(' · ')}</p>
       </div>
       <p className="text-sm">Vyhotovené {datum(v.vytvorene)}. Podklady (faktúry správcu domu a dodávateľov) sú k nahliadnutiu u prenajímateľa.</p>
     </div>

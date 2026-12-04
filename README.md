@@ -2,6 +2,16 @@
 
 Slovenská aplikácia pre malých prenajímateľov (1 až 20 bytov): inzerát, záujemcovia, prihlášky, zmluvy, QR platby PAY by square, údržba, vyúčtovanie a daňový prehľad. Táto verzia je **demo**: beží len v prehliadači a všetky údaje sú vymyslené a uložené v localStorage.
 
+## Čo je nové (december 2026)
+
+- **Úvodná stránka:** výber „Kto ste?“ (prenajímateľ / nájomník), kratšia stránka, menu na mobile.
+- **Súkromie:** informačný pruh namiesto cookie lišty, tabuľka úložísk na stránke Cookies, „Nastavenia súkromia“ v pätičke.
+- **Orientácia:** navigácia v skupinách, prehliadka v 3 krokoch (spustíte znova v Nastaveniach → Zobrazenie a demo), vysvetlivky „?“ pri odborných slovách, prepínač prenajímateľ / nájomník.
+- **Mobil:** Náklady po mesiacoch so súhrnom roka, Nastavenia po obrazovkách, kratšia história odpočtov.
+- **Portál nájomníka:** suma za všetky dlžné mesiace s jedným QR, tlačidlo „Už som zaplatil“, nová stránka Zmluva a dokumenty (zmluva v skratke, zábezpeka, nahratie dokumentu, potvrdenia o platbách).
+- **PDF:** skutočné stiahnutie PDF (html2canvas-pro + jsPDF), tlač ostáva ako druhá možnosť.
+- **Demo dáta:** zosúladené dátumy, odpočty a sumy. Kontrolujú ich testy v `src/data/demoData.test.ts`.
+
 ## Spustenie na počítači
 
 Potrebujete [Node.js](https://nodejs.org) 22 alebo novší.
@@ -17,7 +27,7 @@ Otvorte adresu, ktorú vypíše terminál (napr. `http://localhost:5173/contur/`
 
 | Príkaz | Čo robí |
 |---|---|
-| `npm test` | testy výpočtov (predpis, párovanie, vyúčtovanie, pomer nájmu k príjmu, PAY by square, dane) |
+| `npm test` | testy výpočtov a konzistencie demo dát |
 | `npm run lint` | ESLint |
 | `npm run typecheck` | TypeScript |
 | `npm run check` | všetko naraz + produkčný build |
@@ -50,6 +60,8 @@ Repozitár sa dá neskôr presunúť na iný účet cez **Settings → Transfer 
 | Šablóny inzerátu | `src/sablony/inzerat.ts` |
 | Demo dáta | `src/data/demoData.ts` |
 | Farby a písma | `src/index.css` |
+| Vysvetlivky „?“ | `src/config/slovnik.ts` |
+| Zoznam úložísk prehliadača (stránka Cookies) | `src/config/ulozisko.ts` |
 
 ## Štruktúra
 

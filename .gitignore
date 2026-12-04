@@ -5,3 +5,4 @@ dist
 qa/snimky/
 scripts/tok-chyba.png
 .playwright-mcp/
+qa/snimky2/

@@ -8,7 +8,7 @@ import { dnes, teraz, mesiacZ, posunMesiac } from '../../domain/datumy'
 import { eur, datum, datumCas, mesiac, cislo, dni } from '../../domain/format'
 import { noveId } from '../../domain/id'
 import { vytvorPredpis, urokZOmeskania, type StavPredpisu } from '../../domain/vypocty/predpis'
-import { nacitajCsv, sparujPlatby, type VysledokParovania } from '../../domain/vypocty/parovanie'
+import { nacitajCsv, rozdelPlatbu, sparujPlatby, type VysledokParovania } from '../../domain/vypocty/parovanie'
 import type { Predpis } from '../../domain/typy'
 import { Hlavicka, Karta } from '../../components/ui/Karta'
 import { Tlacidlo } from '../../components/ui/Button'
@@ -18,6 +18,7 @@ import { Pole, TextovePole, Vyber } from '../../components/ui/Pole'
 import { Prazdne, Upozornenie } from '../../components/ui/Stavy'
 import { Stitok } from '../../components/ui/Stitok'
 import { QrPlatba } from '../../components/QrPlatba'
+import { Vysvetlivka } from '../../components/ui/Vysvetlivka'
 import { StitokPredpisu } from '../../components/StitokPredpisu'
 import { TlacovyDokument } from '../../components/Tlac'
 
@@ -30,7 +31,7 @@ export default function Platby() {
   const [params, setParams] = useSearchParams()
   const m = params.get('m') ?? mesiacZ(den)
   const [zalozka, setZalozka] = useState<Zalozka>('predpisy')
-  const [detail, setDetail] = useState<string | null>(null)
+  const [detail, setDetail] = useState<string | null>(() => params.get('p'))
 
   const zoznam = useMemo(() => predpisySoStavom(db, den, (p) => p.mesiac === m), [db, den, m])
   const meskajuceStarsie = useMemo(
@@ -71,17 +72,14 @@ export default function Platby() {
 
   return (
     <div className="space-y-5">
-      <Hlavicka
-        nadpis="Platby"
-        popis="Nájomníci platia priamo na váš účet. Contur peniaze nedrží."
-      />
+      <Hlavicka nadpis="Platby" popis={<>Kto čo má tento mesiac zaplatiť a čo už prišlo. Každý mesiac vznikne predpis<Vysvetlivka pojem="predpis" /> s QR kódom.</>} />
 
       <Zalozky
         label="Časti platieb"
         hodnota={zalozka}
         zmen={setZalozka}
         moznosti={[
-          { id: 'predpisy', nazov: 'Predpisy' },
+          { id: 'predpisy', nazov: 'Kto čo má zaplatiť' },
           { id: 'import', nazov: 'Import výpisu' },
           { id: 'nesparovane', nazov: 'Nespárované', pocet: nesparovane.length },
           { id: 'pripomienky', nazov: 'Pripomienky', pocet: db.pripomienky.length },
@@ -368,7 +366,7 @@ function DetailPredpisu({
             <StitokPredpisu stav={stav} />
             <span className="text-sm text-muted">{byt?.nazov}</span>
           </div>
-          <table className="w-full text-[15px]">
+          <table className="w-full text-base">
             <caption className="sr-only">Položky predpisu</caption>
             <tbody>
               {predpis.polozky.map((p) => (
@@ -383,6 +381,9 @@ function DetailPredpisu({
               </tr>
             </tbody>
           </table>
+          {predpis.oznameneZaplatenie && stav.typ !== 'zaplatene' && (
+            <Upozornenie ton="info">Nájomník oznámil platbu {datumCas(predpis.oznameneZaplatenie)}. Skontrolujte účet a potvrďte ju.</Upozornenie>
+          )}
           {urok > 0 && (
             <Upozornenie>
               Úrok z omeškania za {dni(meska)} pri sadzbe{' '}
@@ -395,6 +396,7 @@ function DetailPredpisu({
             <div>
               <h3 className="mb-3 font-bold">
                 Platba cez QR kód{stav.typ === 'ciastocne' ? ' (zostatok)' : ''}
+                <Vysvetlivka pojem="paybysquare" />
               </h3>
               <QrPlatba udaje={qr} ukazkovy={db.prenajimatel.ibanUkazkovy} />
             </div>
@@ -402,7 +404,7 @@ function DetailPredpisu({
           {platby.length > 0 && (
             <div>
               <h3 className="mb-2 font-bold">Prijaté platby</h3>
-              <ul className="space-y-1 text-[15px]">
+              <ul className="space-y-1 text-base">
                 {platby.map((p) => (
                   <li key={p.id} className="flex justify-between gap-3">
                     <span>
@@ -417,7 +419,7 @@ function DetailPredpisu({
           {pripomienky.length > 0 && (
             <div>
               <h3 className="mb-2 font-bold">Odoslané pripomienky</h3>
-              <ul className="space-y-1 text-[15px] text-muted">
+              <ul className="space-y-1 text-base text-muted">
                 {pripomienky.map((p) => (
                   <li key={p.id}>
                     {datumCas(p.cas)} · {p.kanal === 'email' ? 'e-mail' : 'SMS'}
@@ -557,8 +559,13 @@ function ImportVypisu({ den, hotovo }: { den: string; hotovo: () => void }) {
     if (!vysledok) return
     zmen(
       (d) => {
-        for (const s of vysledok.sparovane)
-          d.platby.push({ id: noveId('pl-'), ...s.riadok, predpisId: s.predpis.id, zdroj: 'vypis' })
+for (const s of vysledok.sparovane) {
+          // platba naraz za viac mesiacov sa rozdelí na otvorené predpisy tej istej zmluvy
+          const otvorene = d.predpisy.filter((p) => p.zmluvaId === s.predpis.zmluvaId)
+          const { casti, zvysok } = rozdelPlatbu(s.riadok.suma, [s.predpis, ...otvorene.filter((p) => p.id !== s.predpis.id)], d.platby)
+          for (const c of casti) d.platby.push({ id: noveId('pl-'), ...s.riadok, suma: c.suma, predpisId: c.predpisId, zdroj: 'vypis' })
+          if (zvysok > 0) d.platby.push({ id: noveId('pl-'), ...s.riadok, suma: zvysok, sprava: `${s.riadok.sprava} (preplatok)`, zdroj: 'vypis' })
+        }
         for (const r of vysledok.nesparovane)
           d.platby.push({ id: noveId('pl-'), ...r, zdroj: 'vypis' })
       },
@@ -580,7 +587,7 @@ function ImportVypisu({ den, hotovo }: { den: string; hotovo: () => void }) {
         </Upozornenie>
       )}
       <Karta className="space-y-4 p-4">
-        <p className="text-[15px]">
+        <p className="text-base">
           Stiahnite si v internet bankingu výpis vo formáte CSV a nahrajte ho sem. Platby spárujeme
           podľa variabilného symbolu, potom podľa sumy. Výpis sa nikam neposiela.
         </p>
@@ -640,7 +647,7 @@ function ImportVypisu({ den, hotovo }: { den: string; hotovo: () => void }) {
             {vysledok.sparovane.map((s, i) => (
               <li
                 key={i}
-                className="flex flex-wrap items-center justify-between gap-2 rounded-[12px] bg-ok-soft px-3 py-2 text-[15px]"
+                className="flex flex-wrap items-center justify-between gap-2 rounded-[12px] bg-ok-soft px-3 py-2 text-base"
               >
                 <span>
                   {s.riadok.protistrana} · VS {s.riadok.vs || '—'} →{' '}
@@ -656,7 +663,7 @@ function ImportVypisu({ den, hotovo }: { den: string; hotovo: () => void }) {
             {vysledok.nesparovane.map((r, i) => (
               <li
                 key={`n${i}`}
-                className="flex flex-wrap items-center justify-between gap-2 rounded-[12px] bg-warn-soft px-3 py-2 text-[15px]"
+                className="flex flex-wrap items-center justify-between gap-2 rounded-[12px] bg-warn-soft px-3 py-2 text-base"
               >
                 <span>
                   {r.protistrana} · VS {r.vs || '—'} → nespárované
@@ -725,8 +732,7 @@ function Nesparovane() {
                   ))}
                 </Vyber>
               </div>
-              <Tlacidlo
-                disabled={!vyber[p.id]}
+              <Tlacidlo varianta="secondary" disabled={!vyber[p.id]}
                 onClick={() =>
                   zmen(
                     (d) => {
@@ -774,7 +780,7 @@ function HistoriaPripomienok() {
           ? `${dni(n.dniPred)} pred splatnosťou`
           : 'pred splatnosťou vypnuté'}
         , {n.pripomienkaPoSplatnosti ? `${dni(n.dniPo)} po splatnosti` : 'po splatnosti vypnuté'}.{' '}
-        <Link to="/app/nastavenia#upozornenia" className="font-semibold underline">
+        <Link to="/app/nastavenia?s=upozornenia" className="font-semibold underline">
           Zmeniť
         </Link>
       </Upozornenie>
@@ -800,10 +806,10 @@ function HistoriaPripomienok() {
                   </div>
                   <p className="mt-1 text-sm text-muted">{datumCas(p.cas)}</p>
                   <details className="mt-2">
-                    <summary className="min-h-11 cursor-pointer py-2 text-[15px] font-semibold text-accent-ink">
+                    <summary className="min-h-11 cursor-pointer py-2 text-base font-semibold text-accent-ink">
                       Zobraziť text
                     </summary>
-                    <p className="text-[15px] whitespace-pre-line">{p.text}</p>
+                    <p className="text-base whitespace-pre-line">{p.text}</p>
                   </details>
                 </Karta>
               </li>

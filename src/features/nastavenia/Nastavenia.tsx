@@ -1,6 +1,15 @@
-import { useEffect, useState } from 'react'
-import { useLocation, useNavigate } from 'react-router-dom'
-import { Download, RotateCcw, Trash2, UserPlus } from 'lucide-react'
+import { useState } from 'react'
+import { useNavigate, useSearchParams } from 'react-router-dom'
+import {
+  Download,
+  RotateCcw,
+  Trash2,
+  UserPlus,
+  ChevronRight,
+  ArrowLeft,
+  Compass,
+} from 'lucide-react'
+import { usePrehliadka } from '../../components/Prehliadka'
 import { useDb } from '../../store/databaza'
 import { useUi } from '../../store/ui'
 import { datumCas, eur, cislo } from '../../domain/format'
@@ -39,40 +48,69 @@ const PRAVA_ROLI: Record<ClenTimu['rola'], string> = {
   spravca: 'Údržba, správy a záujemcovia. Bez financií a zmlúv.',
 }
 
+const OBSAH: Record<(typeof SEKCIE)[number][0], () => React.ReactElement> = {
+  profil: Profil,
+  sablony: Sablony,
+  upozornenia: Upozornenia,
+  tim: Tim,
+  plan: PlanSekcia,
+  sukromie: Sukromie,
+  aktivity: Aktivity,
+  demo: Demo,
+}
+const POPISY: Record<(typeof SEKCIE)[number][0], string> = {
+  profil: 'Meno, IBAN a kontakt',
+  sablony: 'Texty pripomienok a správ',
+  upozornenia: 'Automatické pripomienky, úrok',
+  tim: 'Spolumajiteľ, správca',
+  plan: 'Váš plán a cenník',
+  sukromie: 'Export a vymazanie údajov',
+  aktivity: 'Kto čo kedy urobil',
+  demo: 'Tmavý režim, prehliadka, obnovenie',
+}
+
 export default function Nastavenia() {
-  const { hash } = useLocation()
-  useEffect(() => {
-    if (hash) document.getElementById(hash.slice(1))?.scrollIntoView()
-  }, [hash])
+  const [params, setParams] = useSearchParams()
+  const s = params.get('s') as (typeof SEKCIE)[number][0] | null
+  const aktivna = s && s in OBSAH ? s : 'profil'
+  const Obsah = OBSAH[aktivna]
   return (
-    <div className="space-y-8">
-      <Hlavicka nadpis="Nastavenia" />
-      <nav aria-label="Sekcie nastavení" className="-mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0">
-        <ul className="flex gap-2 pb-1 sm:flex-wrap">
-          {SEKCIE.map(([id, n]) => (
-            <li key={id} className="shrink-0">
-              <a
-                href={`#/app/nastavenia#${id}`}
-                onClick={(e) => {
-                  e.preventDefault()
-                  document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' })
-                }}
-                className="inline-flex min-h-11 items-center rounded-full border border-line-strong bg-surface px-4 text-[15px] font-medium hover:bg-surface-2"
-              >
-                {n}
-              </a>
-            </li>
-          ))}
-        </ul>
-      </nav>
-      <Profil />
-      <Sablony />
-      <Upozornenia />
-      <Tim />
-      <PlanSekcia />
-      <Sukromie />
-      <Aktivity />
-      <Demo />
+    <div>
+      <Hlavicka nadpis="Nastavenia" popis="Váš profil, pripomienky, tím a súkromie." />
+      <div className="lg:grid lg:grid-cols-[240px_1fr] lg:items-start lg:gap-8">
+        <nav aria-label="Sekcie nastavení" className={s ? 'hidden lg:block' : ''}>
+          <ul className="divide-y divide-line overflow-hidden rounded-card border border-line bg-surface lg:sticky lg:top-6">
+            {SEKCIE.map(([id, n]) => (
+              <li key={id}>
+                <button
+                  type="button"
+                  aria-current={id === aktivna && !!s ? 'page' : undefined}
+                  onClick={() => setParams({ s: id })}
+                  className={`flex min-h-14 w-full items-center gap-3 px-4 py-2 text-left hover:bg-surface-2 ${id === aktivna ? 'lg:bg-accent-soft lg:text-accent-ink' : ''}`}
+                >
+                  <span className="min-w-0 flex-1">
+                    <span className="block font-semibold">{n}</span>
+                    <span className="block text-sm text-muted lg:hidden">{POPISY[id]}</span>
+                  </span>
+                  <ChevronRight size={18} aria-hidden className="text-muted lg:hidden" />
+                </button>
+              </li>
+            ))}
+          </ul>
+        </nav>
+        <div className={s ? '' : 'hidden lg:block'}>
+          {s && (
+            <button
+              type="button"
+              onClick={() => setParams({})}
+              className="mb-3 inline-flex min-h-11 items-center gap-1 text-base font-semibold text-muted lg:hidden"
+            >
+              <ArrowLeft size={18} aria-hidden /> Späť na nastavenia
+            </button>
+          )}
+          <Obsah key={aktivna} />
+        </div>
+      </div>
     </div>
   )
 }
@@ -115,8 +153,7 @@ function Profil() {
     )
   }
   return (
-    <Sekcia nadpis="Profil prenajímateľa" className="scroll-mt-20">
-      <span id="profil" className="block -translate-y-20" />
+    <Sekcia nadpis="Profil prenajímateľa">
       <Karta className="p-4 sm:p-5">
         <form
           className="grid gap-4 sm:grid-cols-2"
@@ -189,7 +226,6 @@ function Sablony() {
   const [text, setText] = useState(s?.text ?? '')
   return (
     <Sekcia nadpis="Šablóny správ">
-      <span id="sablony" className="block -translate-y-20" />
       <Karta className="space-y-4 p-4 sm:p-5">
         <Vyber
           label="Šablóna"
@@ -243,7 +279,6 @@ function Upozornenia() {
     )
   return (
     <Sekcia nadpis="Upozornenia a pripomienky">
-      <span id="upozornenia" className="block -translate-y-20" />
       <Karta className="space-y-3 p-4 sm:p-5">
         <Zaskrtavatko
           label={`Pripomienka ${n.dniPred} dni pred splatnosťou`}
@@ -299,7 +334,6 @@ function Tim() {
   const plus = db.prenajimatel.plan === 'plus'
   return (
     <Sekcia nadpis="Tím a roly" akcia={<Stitok ton="accent">Plán Plus</Stitok>}>
-      <span id="tim" className="block -translate-y-20" />
       <Karta className="space-y-4 p-4 sm:p-5">
         {!plus && (
           <Upozornenie ton="info">
@@ -421,7 +455,6 @@ function PlanSekcia() {
   const zmen = useDb((s) => s.zmen)
   return (
     <Sekcia nadpis="Plán a fakturácia">
-      <span id="plan" className="block -translate-y-20" />
       <ul className="grid gap-3 md:grid-cols-3">
         {PLANY.map((p) => {
           const aktivny = db.prenajimatel.plan === p.id
@@ -441,7 +474,7 @@ function PlanSekcia() {
                   </span>
                 </p>
                 {p.rocne > 0 && <p className="text-sm text-muted">alebo {eur(p.rocne, 0)} ročne</p>}
-                <ul className="list-disc space-y-0.5 pl-5 text-[15px]">
+                <ul className="list-disc space-y-0.5 pl-5 text-base">
                   {p.funkcie.map((f) => (
                     <li key={f}>{f}</li>
                   ))}
@@ -469,7 +502,7 @@ function PlanSekcia() {
       </ul>
       <Karta className="p-4">
         <h3 className="font-bold">Jednorazové služby</h3>
-        <ul className="mt-2 space-y-1 text-[15px]">
+        <ul className="mt-2 space-y-1 text-base">
           {JEDNORAZOVE_SLUZBY.map((s) => (
             <li key={s.id} className="flex justify-between gap-3">
               <span>{s.nazov}</span>
@@ -512,9 +545,8 @@ function Sukromie() {
   const [text, setText] = useState('')
   return (
     <Sekcia nadpis="Súkromie a vaše údaje">
-      <span id="sukromie" className="block -translate-y-20" />
       <Karta className="space-y-4 p-4 sm:p-5">
-        <p className="text-[15px]">
+        <p className="text-base">
           Contur nepoužíva reklamné ani analytické sledovače. Ste prevádzkovateľ údajov svojich
           nájomníkov, Contur je váš sprostredkovateľ.
         </p>
@@ -538,7 +570,7 @@ function Sukromie() {
         </div>
         <div>
           <h3 className="mb-2 font-bold">Zoznam spracovateľov</h3>
-          <ul className="divide-y divide-line rounded-[12px] border border-line text-[15px]">
+          <ul className="divide-y divide-line rounded-[12px] border border-line text-base">
             {SPRACOVATELIA.map(([n, u, s]) => (
               <li key={n} className="px-3 py-2">
                 <span className="font-medium">{n}</span>
@@ -551,7 +583,7 @@ function Sukromie() {
         </div>
         <div className="border-t border-line pt-4">
           <h3 className="font-bold text-err-ink">Vymazanie účtu</h3>
-          <p className="mt-1 text-[15px]">
+          <p className="mt-1 text-base">
             Vymaže všetky údaje z tohto prehliadača. V deme sa potom načítajú nové ukážkové dáta.
           </p>
           <Tlacidlo
@@ -608,12 +640,11 @@ function Aktivity() {
   const zoznam = [...db.aktivity].sort((a, b) => b.cas.localeCompare(a.cas))
   return (
     <Sekcia nadpis="História aktivít">
-      <span id="aktivity" className="block -translate-y-20" />
       <Karta>
         <ol className="divide-y divide-line">
           {(vsetky ? zoznam : zoznam.slice(0, 10)).map((a) => (
             <li key={a.id} className="px-4 py-3">
-              <p className="text-[15px]">{a.akcia}</p>
+              <p className="text-base">{a.akcia}</p>
               <p className="text-sm text-muted">
                 {a.kto} · {datumCas(a.cas)}
               </p>
@@ -635,11 +666,11 @@ function Aktivity() {
 
 function Demo() {
   const obnovDemo = useDb((s) => s.obnovDemo)
+  const navigate = useNavigate()
   const { tema, nastavTemu } = useUi()
   const [potvrdit, setPotvrdit] = useState(false)
   return (
     <Sekcia nadpis="Zobrazenie a demo">
-      <span id="demo" className="block -translate-y-20" />
       <Karta className="space-y-4 p-4 sm:p-5">
         <Zaskrtavatko
           label="Tmavý režim"
@@ -647,7 +678,21 @@ function Demo() {
           onChange={(e) => nastavTemu(e.target.checked ? 'tmava' : 'svetla')}
         />
         <div className="border-t border-line pt-4">
-          <p className="text-[15px]">
+          <p className="text-base">Krátka prehliadka v 3 krokoch ukáže, kde čo nájdete.</p>
+          <Tlacidlo
+            className="mt-3"
+            varianta="secondary"
+            ikona={<Compass size={18} />}
+            onClick={() => {
+              usePrehliadka.getState().spusti()
+              navigate('/app')
+            }}
+          >
+            Spustiť prehliadku znova
+          </Tlacidlo>
+        </div>
+        <div className="border-t border-line pt-4">
+          <p className="text-base">
             Vráti všetky údaje do pôvodného stavu dema. Vaše zmeny sa stratia.
           </p>
           <Tlacidlo

@@ -38,7 +38,7 @@ export default function NPorucha() {
 
   return (
     <div className="space-y-8">
-      <Hlavicka nadpis="Nahlásiť poruchu" />
+      <Hlavicka nadpis="Nahlásiť poruchu" popis="Popíšte, čo sa pokazilo. Prenajímateľ to uvidí hneď." />
       <Karta className="p-4 sm:p-5">
         <form className="space-y-4" onSubmit={(e) => { e.preventDefault(); odosli() }}>
           <Vyber label="Čoho sa porucha týka" value={f.kategoria} onChange={(e) => setF({ ...f, kategoria: e.target.value })}>
@@ -46,10 +46,10 @@ export default function NPorucha() {
           </Vyber>
           <TextovePole label="Popis" required rows={4} value={f.popis} onChange={(e) => setF({ ...f, popis: e.target.value })} chyba={chyby.popis} placeholder="Čo sa stalo, odkedy, kde presne…" />
           <fieldset>
-            <legend className="mb-1.5 text-[15px] font-semibold">Naliehavosť</legend>
+            <legend className="mb-1.5 text-base font-semibold">Naliehavosť</legend>
             <div className="grid grid-cols-3 gap-2">
               {([['nizka', 'Môže počkať'], ['stredna', 'Do pár dní'], ['vysoka', 'Hneď']] as const).map(([v, n]) => (
-                <label key={v} className={`flex min-h-12 cursor-pointer items-center justify-center rounded-[12px] border text-center text-[15px] font-semibold ${f.naliehavost === v ? 'border-accent bg-accent-soft text-accent-ink' : 'border-line-strong'}`}>
+                <label key={v} className={`flex min-h-12 cursor-pointer items-center justify-center rounded-[12px] border text-center text-base font-semibold ${f.naliehavost === v ? 'border-accent bg-accent-soft text-accent-ink' : 'border-line-strong'}`}>
                   <input type="radio" name="naliehavost" value={v} checked={f.naliehavost === v} onChange={() => setF({ ...f, naliehavost: v })} className="sr-only" />
                   {n}
                 </label>
@@ -75,7 +75,7 @@ export default function NPorucha() {
             {moje.map((p) => (
               <li key={p.id}><Karta className="p-4">
                 <div className="flex flex-wrap items-center justify-between gap-2"><p className="font-semibold">{p.kategoria}</p><Stitok ton={p.stav === 'hotovo' ? 'ok' : p.stav === 'nova' ? 'accent' : 'warn'}>{NAZVY_STAVOV_PORUCHY[p.stav]}</Stitok></div>
-                <p className="mt-1 text-[15px]">{p.popis}</p>
+                <p className="mt-1 text-base">{p.popis}</p>
                 <p className="mt-1 text-sm text-muted">Nahlásené {datum(p.vytvorene)}{p.remeselnikId ? ` · rieši ${db.remeselnici.find((r) => r.id === p.remeselnikId)?.meno}` : ''}</p>
               </Karta></li>
             ))}

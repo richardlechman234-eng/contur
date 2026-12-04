@@ -19,6 +19,7 @@ import { Prazdne, Upozornenie } from '../../components/ui/Stavy'
 import { Dialog } from '../../components/ui/Dialog'
 import { TlacidloKopirovat } from '../../components/ui/Kopirovat'
 import { odkazAplikacie } from '../../data/texty'
+import { Vysvetlivka } from '../../components/ui/Vysvetlivka'
 
 const PREVERENIE_PRAZDNE: Preverenie = {
   referencia: false,
@@ -127,7 +128,7 @@ export default function Prihlasky() {
                     <div
                       className={`rounded-[12px] p-3 ${pomer.uroven === 'zelena' ? 'bg-ok-soft text-ok-ink' : pomer.uroven === 'jantarova' ? 'bg-warn-soft text-warn-ink' : 'bg-err-soft text-err-ink'}`}
                     >
-                      <p className="text-sm font-semibold">Nájom k príjmu</p>
+                      <p className="text-sm font-semibold">Nájom k príjmu<Vysvetlivka pojem="pomer" /></p>
                       <p className="num text-2xl font-extrabold">
                         {Number.isFinite(pomer.pomer) ? percento(pomer.pomer, 0) : '—'}
                       </p>
@@ -140,7 +141,7 @@ export default function Prihlasky() {
                             : 'nad 45 %, riziko'}
                       </p>
                     </div>
-                    <dl className="space-y-1.5 text-[15px]">
+                    <dl className="space-y-1.5 text-base">
                       {[
                         ['Počet osôb', String(p.pocetOsob)],
                         ['Zvieratá', p.zvierata || 'Nie'],
@@ -160,7 +161,7 @@ export default function Prihlasky() {
                         </div>
                       ))}
                     </dl>
-                    {p.poznamka && <p className="text-[15px] italic">„{p.poznamka}“</p>}
+                    {p.poznamka && <p className="text-base italic">„{p.poznamka}“</p>}
                     <details>
                       <summary className="min-h-11 cursor-pointer py-2 font-semibold">
                         Preverenie ({hotovo}/{POLOZKY_PREVERENIA.length})
@@ -169,9 +170,7 @@ export default function Prihlasky() {
                     </details>
                     {u.stav !== 'vybrany' && (
                       <div className="flex gap-2">
-                        <Tlacidlo
-                          className="flex-1"
-                          ikona={<Check size={18} />}
+                        <Tlacidlo varianta="secondary" className="flex-1" ikona={<Check size={18} />}
                           onClick={() => navigate(`/app/zmluvy/nova?uchadzac=${u.id}`)}
                         >
                           Schváliť
@@ -251,7 +250,7 @@ function Preverovanie({ u }: { u: Uchadzac }) {
           onChange={(e) => nastav({ [x.k]: e.target.checked })}
         />
       ))}
-      <ul className="space-y-1 py-2 text-[15px]">
+      <ul className="space-y-1 py-2 text-base">
         {PRAVNE.verejneRegistre.map((r) => (
           <li key={r.url}>
             <a

@@ -2,7 +2,7 @@ import { lazy, Suspense, type ComponentType } from 'react'
 import { createHashRouter, Outlet } from 'react-router-dom'
 import { Building2, House, Wallet, Wrench, Ellipsis, FileText, Gauge, MessageSquare } from 'lucide-react'
 import { AppRozlozenie } from '../components/layout/AppRozlozenie'
-import { HLAVNE, DALSIE, VIAC } from '../components/layout/navigacia'
+import { SKUPINY_PRENAJIMATEL, SPODNA_PRENAJIMATEL } from '../components/layout/navigacia'
 import { Nacitavanie } from '../components/ui/Stavy'
 import { ChybaStranky } from './ChybaStranky'
 
@@ -41,7 +41,20 @@ export const router = createHashRouter([
       { path: 'prihlaska/:id', element: s(() => import('../features/verejne/PrihlaskaFormular')) },
       {
         path: 'app',
-        element: <AppRozlozenie spodna={[...HLAVNE, VIAC]} bocna={[...HLAVNE, ...DALSIE]} rola="Prenajímateľ" domov="/app" />,
+        element: (
+          <AppRozlozenie
+            spodna={SPODNA_PRENAJIMATEL}
+            skupiny={SKUPINY_PRENAJIMATEL}
+            rola="Prenajímateľ"
+            domov="/app"
+            prepnut={{ to: '/najomnik', text: 'Pozrieť ako nájomník' }}
+            prehliadka={[
+              { ciel: 'domov', text: 'Tu vidíte, čo treba dnes vybaviť.' },
+              { ciel: 'byty', text: 'Tu sú vaše byty a nájomníci.' },
+              { ciel: 'platby', text: 'Tu sú platby s QR kódom.' },
+            ]}
+          />
+        ),
         errorElement: <ChybaStranky />,
         children: [
           { index: true, element: s(() => import('../features/domov/Domov')) },
@@ -68,7 +81,15 @@ export const router = createHashRouter([
       },
       {
         path: 'najomnik',
-        element: <AppRozlozenie spodna={NAJOMNIK_SPODNA} bocna={NAJOMNIK_BOCNA} rola="Nájomník" domov="/najomnik" />,
+        element: (
+          <AppRozlozenie
+            spodna={NAJOMNIK_SPODNA}
+            skupiny={[{ nazov: 'Nájomník', polozky: NAJOMNIK_BOCNA }]}
+            rola="Nájomník"
+            domov="/najomnik"
+            prepnut={{ to: '/app', text: 'Pozrieť ako prenajímateľ' }}
+          />
+        ),
         errorElement: <ChybaStranky />,
         children: [
           { index: true, element: s(() => import('../features/najomnik/NDomov')) },

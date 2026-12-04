@@ -6,6 +6,7 @@ import { chromium } from 'playwright-core'
 const base = process.argv[2] ?? 'http://localhost:5191/contur/'
 const browser = await chromium.launch({ channel: 'chrome' })
 const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } })
+await ctx.addInitScript(() => { localStorage.setItem('contur-prehliadka', '1'); localStorage.setItem('contur-info-sukromie', '1') })
 const page = await ctx.newPage()
 const chyby = []
 page.on('console', (m) => m.type() === 'error' && chyby.push(m.text()))
@@ -114,7 +115,7 @@ try {
   krok('porucha nahlásená, vyriešená, cena vo výdavkoch')
 
   // 10. vyúčtovanie (Kováč, minulý rok)
-  const rok = new Date().getFullYear() - 1
+  const rok = new Date().getFullYear() // minulý rok má v deme hotové vyúčtovanie
   await ist(`/app/vyuctovanie?z=z-kovac&rok=${rok}`)
   for (const pole of await page.getByLabel(/\(€\)$/).all()) await pole.fill('1000')
   await page.getByRole('button', { name: 'Uložiť bez zmeny záloh' }).click()
@@ -128,7 +129,31 @@ try {
   await page.getByText('Orientačný základ dane').waitFor()
   krok('daňový prehľad')
 
-  // 12. vodorovný posun na konci
+  // 12. nájomník s dlhom za 2 mesiace: spolu, oznámenie platby, prenajímateľ to vidí
+  await ist('/najomnik/viac')
+  await page.getByLabel('Pozerať portál ako nájomník').selectOption({ label: 'Peter Kováč' })
+  await ist('/najomnik')
+  await page.getByText('Spolu na zaplatenie: 1 090,00 €').waitFor()
+  await page.getByRole('button', { name: 'Už som zaplatil' }).click()
+  await dialog().getByRole('button', { name: 'Oznámiť prenajímateľovi' }).click()
+  await page.getByText('Platbu ste oznámili').waitFor()
+  await ist('/app')
+  await page.getByText(/oznámil, že zaplatil/).first().waitFor()
+  krok('nájomník oznámil platbu, prenajímateľ má úlohu na Domove')
+
+  // 13. skutočné stiahnutie PDF zmluvy
+  await ist('/najomnik/dokumenty')
+  await page.getByText(/Podpísané oboma stranami/).waitFor()
+  await page.getByRole('link', { name: /Otvoriť zmluvu/ }).click()
+  await page.getByText(/dňa \d+\.\s\d+\.\s\d{4}$/).first().waitFor()
+  const [stiahnutie] = await Promise.all([page.waitForEvent('download', { timeout: 20000 }), page.getByRole('button', { name: 'Stiahnuť PDF' }).click()])
+  const cesta = await stiahnutie.path()
+  const { statSync } = await import('node:fs')
+  const velkost = statSync(cesta).size
+  if (velkost < 20000) throw new Error(`PDF je podozrivo malé: ${velkost} B`)
+  krok(`PDF zmluvy stiahnuté (${Math.round(velkost / 1024)} kB, ${stiahnutie.suggestedFilename()})`)
+
+  // 14. vodorovný posun na konci
   const w = await page.evaluate(() => document.documentElement.scrollWidth)
   if (w > 390) throw new Error(`vodorovný posun ${w}px`)
 } catch (e) {

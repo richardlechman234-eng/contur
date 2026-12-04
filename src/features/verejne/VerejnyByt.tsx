@@ -65,10 +65,10 @@ export default function VerejnyByt() {
               ))}
             </dl>
             <p className="text-[17px] leading-relaxed">{inz.popis}</p>
-            <p className="text-[15px] text-muted">{inz.zvierata === 'ano' ? 'Domáce zvieratá vítané.' : inz.zvierata === 'nie' ? 'Bez domácich zvierat.' : 'Domáce zvieratá po dohode.'} {inz.fajcenie === 'nie' ? 'Nefajčiarsky byt.' : ''}</p>
+            <p className="text-base text-muted">{inz.zvierata === 'ano' ? 'Domáce zvieratá vítané.' : inz.zvierata === 'nie' ? 'Bez domácich zvierat.' : 'Domáce zvieratá po dohode.'} {inz.fajcenie === 'nie' ? 'Nefajčiarsky byt.' : ''}</p>
             <Karta className="p-4">
               <h2 className="font-bold">Byt sa vám páči?</h2>
-              <p className="mt-1 text-[15px] text-muted">Po obhliadke vyplňte krátku prihlášku. Netreba rodné číslo ani kópiu dokladu.</p>
+              <p className="mt-1 text-base text-muted">Po obhliadke vyplňte krátku prihlášku. Netreba rodné číslo ani kópiu dokladu.</p>
               <Link to={`/prihlaska/${byt.id}`} className={triedyTlacidla('secondary', 'md', 'mt-3')}>Vyplniť prihlášku</Link>
             </Karta>
           </div>
@@ -86,7 +86,7 @@ export default function VerejnyByt() {
               ) : (
                 <form className="space-y-4" onSubmit={(e) => { e.preventDefault(); rezervuj() }}>
                   <fieldset>
-                    <legend className="mb-2 text-[15px] font-semibold">Vyberte termín</legend>
+                    <legend className="mb-2 text-base font-semibold">Vyberte termín</legend>
                     <div className="grid gap-2">
                       {volne.map((t) => (
                         <label key={t.id} className={`flex min-h-12 cursor-pointer items-center gap-3 rounded-[12px] border px-3 ${termin === t.id ? 'border-accent bg-accent-soft' : 'border-line-strong'}`}>

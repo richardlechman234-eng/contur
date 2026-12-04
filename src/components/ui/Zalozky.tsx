@@ -30,7 +30,7 @@ export function Zalozky<T extends string>({ moznosti, hodnota, zmen, label }: Pr
             tabIndex={aktivna ? 0 : -1}
             onClick={() => zmen(m.id)}
             onKeyDown={(e) => klaves(e, i)}
-            className={`min-h-11 rounded-full border px-4 text-[15px] font-semibold transition-colors ${aktivna ? 'border-ink bg-ink text-surface' : 'border-line-strong bg-surface text-ink hover:bg-surface-2'}`}
+            className={`min-h-11 rounded-full border px-4 text-base font-semibold transition-colors ${aktivna ? 'border-ink bg-ink text-surface' : 'border-line-strong bg-surface text-ink hover:bg-surface-2'}`}
           >
             {m.nazov}
             {m.pocet !== undefined && <span className={`num ml-1.5 ${aktivna ? 'opacity-80' : 'text-muted'}`}>{m.pocet}</span>}

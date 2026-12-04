@@ -8,7 +8,7 @@ export function FotkaZastupna({ popis, className = '' }: { popis: string; classN
   return (
     <div className={`relative grid aspect-[4/3] place-items-center overflow-hidden rounded-card border border-line bg-surface-2 ${className}`}>
       <Vrstevnice className="absolute inset-0 h-full w-full scale-150" />
-      <span className="relative flex flex-col items-center gap-1 text-center text-[15px] font-semibold text-muted">
+      <span className="relative flex flex-col items-center gap-1 text-center text-base font-semibold text-muted">
         <Camera size={20} aria-hidden />
         {popis}
       </span>

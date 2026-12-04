@@ -63,6 +63,7 @@ export function mesacnySuhrn(db: Databaza, dnes: string) {
 
 export type TypUlohy =
   'meska-najom' | 'nova-porucha' | 'konci-zmluva' | 'nova-prihlaska' | 'odpocet' | 'chyba-doklad'
+  | 'oznamena-platba'
 
 export interface Uloha {
   id: string
@@ -80,6 +81,18 @@ export function ulohyNaDnes(db: Databaza, dnes: string): Uloha[] {
   for (const x of predpisySoStavom(db, dnes)) {
     const meskaDni =
       x.stav.typ === 'meska' ? x.stav.meskaDni : x.stav.typ === 'ciastocne' ? x.stav.meskaDni : 0
+    if (x.predpis.oznameneZaplatenie && x.stav.typ !== 'zaplatene') {
+      ulohy.push({
+        id: `oznamena-${x.predpis.id}`,
+        typ: 'oznamena-platba',
+        naliehavost: 150,
+        nadpis: `${x.najomnik?.oslovenie ?? 'Nájomník'} oznámil, že zaplatil ${eur(x.predpis.suma - x.stav.zaplatene)}.`,
+        popis: `Za ${mesiac(x.predpis.mesiac)}. Skontrolujte účet a platbu potvrďte.`,
+        bytId: x.predpis.bytId,
+        refId: x.predpis.id,
+      })
+      continue
+    }
     if (meskaDni <= 0) continue
     const posledna = db.pripomienky
       .filter((p) => p.predpisId === x.predpis.id)

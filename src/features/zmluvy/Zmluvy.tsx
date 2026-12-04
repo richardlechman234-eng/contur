@@ -26,7 +26,7 @@ export default function Zmluvy() {
 
   return (
     <div className="space-y-8">
-      <Hlavicka nadpis="Zmluvy a dokumenty" akcie={<TlacidloOdkaz to="/app/zmluvy/nova" ikona={<Plus size={18} />}>Nová zmluva</TlacidloOdkaz>} />
+      <Hlavicka nadpis="Zmluvy a dokumenty" popis="Nájomné zmluvy, protokoly a ďalšie dokumenty na podpis." akcie={<TlacidloOdkaz to="/app/zmluvy/nova" ikona={<Plus size={18} />}>Nová zmluva</TlacidloOdkaz>} />
       <Upozornenie>{PRAVNE.upozornenieVzor}</Upozornenie>
 
       <Sekcia nadpis="Nájomné zmluvy">

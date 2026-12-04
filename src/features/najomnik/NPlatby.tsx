@@ -40,7 +40,7 @@ export default function NPlatby() {
           ) : (
             <QrPlatba udaje={qr} ukazkovy={db.prenajimatel.ibanUkazkovy} kompaktne />
           )}
-          <ul className="mt-4 space-y-1 border-t border-line pt-3 text-[15px]">
+          <ul className="mt-4 space-y-1 border-t border-line pt-3 text-base">
             {vybrany.predpis.polozky.map((p) => <li key={p.nazov} className="flex justify-between"><span>{p.nazov}</span><span className="num">{eur(p.suma)}</span></li>)}
           </ul>
         </Dialog>

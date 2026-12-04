@@ -25,7 +25,7 @@ export default function ZmluvaDetail() {
 
   return (
     <div className="mx-auto max-w-3xl space-y-4">
-      <Link to="/app/zmluvy" className="inline-flex min-h-11 items-center gap-1 text-[15px] font-semibold text-muted hover:text-ink"><ArrowLeft size={18} aria-hidden /> Zmluvy</Link>
+      <Link to="/app/zmluvy" className="inline-flex min-h-11 items-center gap-1 text-base font-semibold text-muted hover:text-ink"><ArrowLeft size={18} aria-hidden /> Zmluvy</Link>
       <div className="flex flex-wrap items-center gap-2">
         <h1 className="text-2xl font-extrabold">Zmluva – {z.najomnikMeno}</h1>
         <Stitok ton={z.stav === 'podpisana' ? 'ok' : z.stav === 'navrh' ? 'accent' : 'neutral'}>{z.stav === 'podpisana' ? 'Platná' : z.stav === 'navrh' ? 'Čaká na podpis' : 'Ukončená'}</Stitok>

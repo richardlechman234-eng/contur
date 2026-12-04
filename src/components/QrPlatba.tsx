@@ -4,6 +4,7 @@ import { payBySquare, type UdajePlatby } from '../domain/vypocty/paybysquare'
 import { eur, ibanFormat, datum } from '../domain/format'
 import { TlacidloKopirovat } from './ui/Kopirovat'
 import { Chyba } from './ui/Stavy'
+import { Vysvetlivka } from './ui/Vysvetlivka'
 
 /** QR kód PAY by square + údaje na ručnú platbu. */
 export function QrPlatba({
@@ -72,13 +73,13 @@ export function QrPlatba({
         </figcaption>
       </figure>
       <div>
-        <dl className="space-y-2 text-[15px]">
+        <dl className="space-y-2 text-base">
           <div className="flex justify-between gap-3">
             <dt className="text-muted">Suma</dt>
             <dd className="num text-lg font-bold">{eur(udaje.suma)}</dd>
           </div>
           <div className="flex justify-between gap-3">
-            <dt className="text-muted">Variabilný symbol</dt>
+            <dt className="text-muted">Variabilný symbol<Vysvetlivka pojem="vs" /></dt>
             <dd className="num font-semibold">{udaje.vs}</dd>
           </div>
           {udaje.splatnost && (

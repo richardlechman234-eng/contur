@@ -8,6 +8,22 @@ import { NAZVY_ZALOH, type TypZalohy } from '../domain/typy'
 import { PRAVNE } from '../config/pravne'
 import { datum, eur } from '../domain/format'
 
+/** Dátum zmluvy = dátum podpisu (posledný podpis), inak dátum vytvorenia. */
+export function datumPodpisu(z: Pick<Zmluva, 'podpisy' | 'vytvorene'>): string {
+  const casy = z.podpisy.map((p) => p.cas).sort()
+  return (casy[casy.length - 1] ?? z.vytvorene).slice(0, 10)
+}
+
+/** „2-izbový byt, Kopcová 14, byt č. 46, Bratislava-Petržalka“ – mesto len raz */
+export function opisBytu(byt?: Byt): string {
+  if (!byt) return '…'
+  return `${byt.izby}-izbový byt, ${byt.adresa}, ${byt.mesto}`
+}
+
+function osoby(n: number) {
+  return n === 1 ? '1 osoba' : n < 5 ? `${n} osoby` : `${n} osôb`
+}
+
 export interface Clanok {
   nadpis?: string
   odseky: string[]
@@ -39,7 +55,8 @@ export function textZmluvy(db: Databaza, z: Zmluva): Clanok[] {
     {
       nadpis: 'Predmet nájmu',
       odseky: [
-        `Prenajímateľ prenecháva nájomcovi do užívania byt: ${byt?.nazov ?? ''}, ${byt?.adresa ?? ''}, ${byt?.mesto ?? ''}, výmera ${byt?.vymera ?? ''} m², ${byt?.poschodie ?? ''}. poschodie.`,
+        `Prenajímateľ prenecháva nájomcovi do užívania byt: ${opisBytu(byt)}, výmera ${byt?.vymera ?? ''} m², ${byt?.poschodie ?? ''}. poschodie.`,
+        ...(z.pocetOsob ? [`Byt bude užívať ${osoby(z.pocetOsob)} vrátane nájomcu. Zmenu počtu osôb nájomca oznámi prenajímateľovi.`] : []),
         'Súčasťou nájmu je vybavenie uvedené v preberacom protokole, ktorý je prílohou tejto zmluvy.',
       ],
     },
@@ -95,10 +112,11 @@ export function textZmluvy(db: Databaza, z: Zmluva): Clanok[] {
       nadpis: 'Záverečné ustanovenia',
       odseky: [
         'Zmluvu možno meniť len písomnými dodatkami podpísanými oboma stranami.',
-        'Prenajímateľ spracúva osobné údaje nájomcu na účely plnenia tejto zmluvy a zákonných povinností. Informácie o spracúvaní dostal nájomca pred podpisom.',
+        'Prenajímateľ spracúva osobné údaje nájomcu na účely plnenia tejto zmluvy a zákonných povinností. Podrobnosti sú v dokumente Informácia o spracúvaní osobných údajov, ktorý nájomca dostal pred podpisom.',
         'Zmluva je vyhotovená v dvoch rovnopisoch, každá strana dostane jeden.',
       ],
     },
+    { odseky: [`${byt?.miestoPodpisu ?? 'V …'} dňa ${datum(datumPodpisu(z))}`] },
   ]
 }
 
@@ -110,6 +128,9 @@ export const NAZVY_DOKUMENTOV: Record<Dokument['typ'], string> = {
   'vratenie-zabezpeky': 'Potvrdenie o vrátení zábezpeky',
   vyuctovanie: 'Vyúčtovanie záloh',
   'potvrdenie-platby': 'Potvrdenie o platbe',
+  'gdpr-info': 'Informácia o spracúvaní osobných údajov',
+  'domovy-poriadok': 'Domový poriadok',
+  nahrany: 'Nahraný dokument',
 }
 
 const s = (v: unknown) => (v === undefined || v === null || v === '' ? '…' : String(v))
@@ -120,7 +141,7 @@ export function textDokumentu(db: Databaza, d: Dokument, z?: Zmluva, byt?: Byt):
   const uvod: Clanok = {
     odseky: [
       `Prenajímateľ: ${db.prenajimatel.meno}. Nájomca: ${z?.najomnikMeno ?? '…'}.`,
-      `Byt: ${byt?.nazov ?? ''}, ${byt?.adresa ?? ''}, ${byt?.mesto ?? ''}.${z ? ` Nájomná zmluva zo dňa ${datum(z.vytvorene)}.` : ''}`,
+      `Byt: ${opisBytu(byt)}.${z ? ` Nájomná zmluva zo dňa ${datum(datumPodpisu(z))}.` : ''}`,
     ],
   }
   switch (d.typ) {
@@ -135,7 +156,7 @@ export function textDokumentu(db: Databaza, d: Dokument, z?: Zmluva, byt?: Byt):
         },
         { nadpis: 'Stav bytu', odseky: [s(x.stav)] },
         { nadpis: 'Inventár', odseky: [s(x.inventar)] },
-        { nadpis: 'Stavy meračov', odseky: [s(x.merace)] },
+        { nadpis: 'Stavy meračov', odseky: Array.isArray(x.merace) ? x.merace : [s(x.merace)] },
         { nadpis: 'Kľúče', odseky: [s(x.kluce)] },
         ...(Array.isArray(x.fotky) && x.fotky.length
           ? [{ nadpis: 'Fotodokumentácia', odseky: [`Priložených fotiek: ${x.fotky.length}.`] }]
@@ -198,6 +219,23 @@ export function textDokumentu(db: Databaza, d: Dokument, z?: Zmluva, byt?: Byt):
         },
       ]
     }
+    case 'gdpr-info':
+      return [
+        { odseky: [`Prevádzkovateľ: ${db.prenajimatel.meno}, ${db.prenajimatel.adresa}, ${db.prenajimatel.email}.`] },
+        { nadpis: 'Na čo údaje používame', odseky: ['Na uzavretie a plnenie nájomnej zmluvy, predpis a evidenciu platieb, vyúčtovanie služieb, riešenie porúch a plnenie daňových a účtovných povinností.'] },
+        { nadpis: 'Aké údaje', odseky: ['Meno, dátum narodenia, kontaktné údaje, údaje o platbách, odpočty meračov a komunikáciu. Rodné číslo ani kópiu dokladu totožnosti nespracúvame.'] },
+        { nadpis: 'Ako dlho', odseky: ['Počas trvania nájmu a potom len po dobu, ktorú vyžadujú účtovné a daňové predpisy. Ostatné údaje vymažeme po skončení nájmu a vyrovnaní.'] },
+        { nadpis: 'Kto ďalší ich spracúva', odseky: ['Poskytovateľ aplikácie Contur ako sprostredkovateľ (údaje uložené v EÚ). [Doplniť zoznam spracovateľov.]'] },
+        { nadpis: 'Vaše práva', odseky: ['Prístup, oprava, vymazanie, obmedzenie spracúvania, prenosnosť a námietka. Sťažnosť môžete podať na Úrad na ochranu osobných údajov SR.'] },
+      ]
+    case 'domovy-poriadok':
+      return [
+        { odseky: ['Ukážka. Platí domový poriadok, ktorý schválili vlastníci bytov v dome.'] },
+        { nadpis: 'Nočný kľud', odseky: ['Od 22:00 do 6:00 sa v dome správame potichu.'] },
+        { nadpis: 'Spoločné priestory', odseky: ['Na chodbách neodkladáme veci. Bicykle a kočíky patria do kočikárne.'] },
+        { nadpis: 'Odpad', odseky: ['Odpad triedime do kontajnerov pri dome. Veľkorozmerný odpad sa vyváža podľa harmonogramu mesta.'] },
+        { nadpis: 'Fajčenie', odseky: ['V spoločných priestoroch domu sa nefajčí.'] },
+      ]
     default:
       return [uvod]
   }

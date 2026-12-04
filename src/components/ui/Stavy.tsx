@@ -50,5 +50,5 @@ export function Upozornenie({ ton = 'warn', children, className = '' }: { ton?: 
     err: 'bg-err-soft text-err-ink border-err/25',
     ok: 'bg-ok-soft text-ok-ink border-ok/25',
   }[ton]
-  return <div className={`rounded-[12px] border px-4 py-3 text-[15px] ${t} ${className}`}>{children}</div>
+  return <div className={`rounded-[12px] border px-4 py-3 text-base ${t} ${className}`}>{children}</div>
 }

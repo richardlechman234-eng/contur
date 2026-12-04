@@ -12,9 +12,12 @@ import type {
   Predpis,
   Uchadzac,
   Vydavok,
+  Vyuctovanie,
   Zmluva,
 } from '../domain/typy'
-import { mesiacZ, posunMesiac, pridajDni, pridajMesiace } from '../domain/datumy'
+import { mesiacZ, posunMesiac, pridajDni, pridajMesiace, rozdielDni } from '../domain/datumy'
+import { NAZVY_MERACOV, JEDNOTKY_MERACOV } from '../domain/typy'
+import { ILUSTRACIE_MIESTNOSTI } from './ilustracie'
 import { vytvorPredpis } from '../domain/vypocty/predpis'
 import { zaplateneZalohy } from '../domain/vypocty/vyuctovanie'
 import { PRAVNE } from '../config/pravne'
@@ -36,11 +39,13 @@ export function vytvorDemoData(dnes: string): Databaza {
     zvierata: 'Chov domácich zvierat len s písomným súhlasom prenajímateľa.',
     fajcenie: 'Fajčenie v byte a na balkóne nie je dovolené.',
     udrzba:
-      'Drobné opravy a bežnú údržbu do 50 € hradí nájomník. Väčšie opravy hradí prenajímateľ, nájomník ich bez zbytočného odkladu oznámi.',
+      'Drobné opravy a bežnú údržbu do 50 € hradí nájomca. Väčšie opravy hradí prenajímateľ, nájomca ich bez zbytočného odkladu oznámi.',
     ukoncenie:
       'Nájom možno ukončiť dohodou alebo výpoveďou z dôvodov podľa zákona. Výpovedná lehota je 3 mesiace.',
     dojednania: '',
     stav: 'podpisana' as const,
+    vypovednaLehota: 3,
+    drobneOpravyDo: 50,
   }
 
   const zmluvy: Zmluva[] = [
@@ -59,6 +64,8 @@ export function vytvorDemoData(dnes: string): Databaza {
       zalohy: { sluzby: 110, elektrina: 40 },
       splatnostDen: 10,
       zabezpeka: 1500,
+      zabezpekaZlozena: pridajMesiace(koniecBenkova, -24),
+      pocetOsob: 1,
       ...zakladZmluvy,
       podpisy: [
         {
@@ -88,6 +95,8 @@ export function vytvorDemoData(dnes: string): Databaza {
       zalohy: { sluzby: 95, elektrina: 30 },
       splatnostDen: splatnostKovac,
       zabezpeka: 840,
+      zabezpekaZlozena: `${posunMesiac(tento, -14)}-01`,
+      pocetOsob: 1,
       ...zakladZmluvy,
       podpisy: [
         {
@@ -97,7 +106,7 @@ export function vytvorDemoData(dnes: string): Databaza {
         },
         { kto: 'najomnik', meno: 'Peter Kováč', cas: `${posunMesiac(tento, -14)}-01T15:10` },
       ],
-      vytvorene: `${posunMesiac(tento, -15)}-25T12:00`,
+      vytvorene: `${posunMesiac(tento, -14)}-01T14:00`,
     },
     {
       id: 'z-hrasko',
@@ -114,6 +123,8 @@ export function vytvorDemoData(dnes: string): Databaza {
       zalohy: { sluzby: 140, elektrina: 45 },
       splatnostDen: 15,
       zabezpeka: 1280,
+      zabezpekaZlozena: pridajMesiace(koniecHrasko, -30),
+      pocetOsob: 2,
       ...zakladZmluvy,
       stav: 'ukoncena',
       podpisy: [],
@@ -170,6 +181,7 @@ export function vytvorDemoData(dnes: string): Databaza {
     { id: 'm-k-el', bytId: 'b-kosice', typ: 'elektrina', cislo: 'EL-40211' },
     { id: 'm-k-pl', bytId: 'b-kosice', typ: 'plyn', cislo: 'PL-70033' },
     { id: 'm-k-vs', bytId: 'b-kosice', typ: 'voda-studena', cislo: 'VS-31007' },
+    { id: 'm-k-vt', bytId: 'b-kosice', typ: 'voda-tepla', cislo: 'VT-31008' },
     { id: 'm-z-el', bytId: 'b-zilina', typ: 'elektrina', cislo: 'EL-60450' },
     { id: 'm-z-vs', bytId: 'b-zilina', typ: 'voda-studena', cislo: 'VS-61101' },
     { id: 'm-z-vt', bytId: 'b-zilina', typ: 'voda-tepla', cislo: 'VT-61102' },
@@ -182,30 +194,37 @@ export function vytvorDemoData(dnes: string): Databaza {
     'm-k-el': [9310, 1320],
     'm-k-pl': [2204, 410],
     'm-k-vs': [188.1, 31],
+    'm-k-vt': [96.4, 17],
     'm-z-el': [22100, 2100],
     'm-z-vs': [530.2, 62],
     'm-z-vt': [301.5, 38],
   }
+  // Stav merača rastie lineárne v čase: 1. 1. minulého roka = štart, 31. 12. = štart + ročná spotreba
+  const zaciatokMR = `${minulyRok}-01-01`
+  const dlzkaRoka = rozdielDni(zaciatokMR, `${minulyRok}-12-31`)
+  const stavMeraca = (meracId: string, d: string) => {
+    const [start, rocne] = zaklad[meracId]
+    return Math.round((start + (rocne * rozdielDni(zaciatokMR, d)) / dlzkaRoka) * 10) / 10
+  }
   const odpocty: Odpocet[] = []
+  const protokolKovac = zmluvy[1].od
   for (const m of merace) {
-    const [start, rocne] = zaklad[m.id]
-    const body: [string, number][] = [
-      [`${minulyRok}-01-02`, start],
-      [`${minulyRok}-06-30`, start + rocne * 0.45],
-      [`${minulyRok}-12-31`, start + rocne],
-      [`${rok}-06-30`, start + rocne * 1.47],
-    ]
-    for (const [d, s] of body) {
+    const body = [`${minulyRok}-01-01`, `${minulyRok}-06-30`, `${minulyRok}-12-31`, `${rok}-06-30`]
+    if (m.bytId === 'b-kosice') body.push(protokolKovac)
+    for (const d of Array.from(new Set(body)).sort()) {
       if (d > dnes) continue
       odpocty.push({
         id: `o-${m.id}-${d}`,
         meracId: m.id,
         datum: d,
-        stav: Math.round(s * 10) / 10,
+        stav: stavMeraca(m.id, d),
         zadal: d.endsWith('06-30') ? 'najomnik' : 'prenajimatel',
       })
     }
   }
+  const meraceProtokolu = merace
+    .filter((m) => m.bytId === 'b-kosice')
+    .map((m) => `${NAZVY_MERACOV[m.typ]} (č. ${m.cislo}): ${stavMeraca(m.id, protokolKovac).toLocaleString('sk-SK')} ${JEDNOTKY_MERACOV[m.typ]}`)
 
   // --- Výdavky ---
   const vydavky: Vydavok[] = []
@@ -358,14 +377,15 @@ export function vytvorDemoData(dnes: string): Databaza {
       nazov: 'Preberací protokol – Košice-Sever',
       bytId: 'b-kosice',
       zmluvaId: 'z-kovac',
-      vytvorene: `${posunMesiac(tento, -14)}-01T15:30`,
+      vytvorene: `${protokolKovac}T15:30`,
       data: {
         smer: 'odovzdanie',
-        datum: `${posunMesiac(tento, -14)}-01`,
+        datum: protokolKovac,
         stav: 'Byt čistý, vymaľovaný, bez poškodení. Drobné škrabance na parketách pri okne.',
         kluce: '2× vchod, 2× byt, 1× schránka',
-        merace: 'Elektrina 9 210 kWh, Plyn 2 180 m³, Voda 185,3 m³',
-        inventar: 'Kuchynská linka so spotrebičmi, posteľ 160 × 200, šatníková skriňa, práčka',
+        merace: meraceProtokolu,
+        inventar: 'Kuchynský kút so sporákom (dobrý), posteľ 140 × 200 (dobrý), šatníková skriňa (dobrý)',
+        fotky: [ILUSTRACIE_MIESTNOSTI.izba, ILUSTRACIE_MIESTNOSTI.kuchyna, ILUSTRACIE_MIESTNOSTI.kupelna, ILUSTRACIE_MIESTNOSTI.predsien],
       },
       podpisy: zmluvy[1].podpisy,
     },
@@ -480,6 +500,35 @@ export function vytvorDemoData(dnes: string): Databaza {
     },
   ]
 
+  // --- Vyúčtovanie Kováč za minulý rok (len ak vtedy už býval) ---
+  const vyuctovanieKovac: Vyuctovanie[] = []
+  if (mesiacZ(protokolKovac) <= `${minulyRok}-12`) {
+    const pr = predpisy.filter((p) => p.zmluvaId === 'z-kovac' && p.mesiac.startsWith(String(minulyRok)))
+    const zal = zaplateneZalohy(pr, platby)
+    vyuctovanieKovac.push({
+      id: 'vy-kovac',
+      bytId: 'b-kosice',
+      zmluvaId: 'z-kovac',
+      rok: minulyRok,
+      zaplateneZalohy: zal,
+      naklady: [
+        { typ: 'sluzby', suma: Math.round((zal.sluzby ?? 0) * 0.94 * 100) / 100 },
+        { typ: 'elektrina', suma: Math.round((zal.elektrina ?? 0) * 1.12 * 100) / 100 },
+      ],
+      odpocty: ['m-k-el', 'm-k-vs', 'm-k-vt'].map((meracId) => ({ meracId, zaciatok: stavMeraca(meracId, protokolKovac > zaciatokMR ? protokolKovac : zaciatokMR), koniec: stavMeraca(meracId, `${minulyRok}-12-31`) })),
+      vytvorene: `${rok}-03-14T19:00`,
+      dokumentId: 'd-vyuct-kovac',
+    })
+    dokumenty.push({ id: 'd-vyuct-kovac', typ: 'vyuctovanie', nazov: `Vyúčtovanie záloh za rok ${minulyRok} – Košice-Sever`, bytId: 'b-kosice', zmluvaId: 'z-kovac', vytvorene: `${rok}-03-14T19:00`, data: { vyuctovanieId: 'vy-kovac' }, podpisy: [] })
+  }
+  for (const z of zmluvy.filter((x) => x.stav === 'podpisana')) {
+    const podpis = z.podpisy[0]?.cas ?? z.vytvorene
+    dokumenty.push(
+      { id: `d-gdpr-${z.id}`, typ: 'gdpr-info', nazov: 'Informácia o spracúvaní osobných údajov', bytId: z.bytId, zmluvaId: z.id, vytvorene: podpis, data: {}, podpisy: [] },
+      { id: `d-poriadok-${z.id}`, typ: 'domovy-poriadok', nazov: 'Domový poriadok (ukážka)', bytId: z.bytId, zmluvaId: z.id, vytvorene: podpis, data: {}, podpisy: [] },
+    )
+  }
+
   return {
     verzia: 1,
     vytvorene: dnes,
@@ -516,6 +565,7 @@ export function vytvorDemoData(dnes: string): Databaza {
         poschodie: 6,
         energetickaTrieda: 'B',
         cenaKupy: 185000,
+        miestoPodpisu: 'V Bratislave',
         najom: 750,
         zalohy: { sluzby: 110, elektrina: 40 },
         inventar: [
@@ -539,6 +589,7 @@ export function vytvorDemoData(dnes: string): Databaza {
         poschodie: 3,
         energetickaTrieda: 'C',
         cenaKupy: 104000,
+        miestoPodpisu: 'V Košiciach',
         najom: 420,
         zalohy: { sluzby: 95, elektrina: 30 },
         inventar: [
@@ -560,6 +611,7 @@ export function vytvorDemoData(dnes: string): Databaza {
         poschodie: 4,
         energetickaTrieda: 'B',
         cenaKupy: 142000,
+        miestoPodpisu: 'V Žiline',
         najom: 640,
         zalohy: { sluzby: 140, elektrina: 45 },
         volnyOd: koniecHrasko,
@@ -701,16 +753,29 @@ export function vytvorDemoData(dnes: string): Databaza {
         rok: minulyRok,
         zaplateneZalohy: zalohyMR,
         naklady: nakladyMR,
-        odpocty: [
-          { meracId: 'm-p-el', zaciatok: 18420, koniec: 20270 },
-          { meracId: 'm-p-vs', zaciatok: 412.3, koniec: 460.3 },
-          { meracId: 'm-p-vt', zaciatok: 233.8, koniec: 262.8 },
-        ],
+        odpocty: ['m-p-el', 'm-p-vs', 'm-p-vt'].map((meracId) => ({ meracId, zaciatok: stavMeraca(meracId, `${minulyRok}-01-01`), koniec: stavMeraca(meracId, `${minulyRok}-12-31`) })),
         vytvorene: `${rok}-03-12T18:00`,
         dokumentId: 'd-vyuct-benkova',
       },
+      ...vyuctovanieKovac,
     ],
     spravy: [
+      {
+        id: 's-0a',
+        bytId: 'b-kosice',
+        vlakno: 'n-kovac',
+        od: 'prenajimatel',
+        text: 'Dobrý deň, pán Kováč, vitajte v byte. Ak by čokoľvek nefungovalo, napíšte mi sem alebo nahláste poruchu v aplikácii.',
+        cas: `${protokolKovac}T16:10`,
+      },
+      {
+        id: 's-0b',
+        bytId: 'b-kosice',
+        vlakno: 'n-kovac',
+        od: 'najomnik',
+        text: 'Ďakujem, všetko je v poriadku. Kľúče od pivnice mám.',
+        cas: `${protokolKovac}T18:42`,
+      },
       {
         id: 's-1',
         bytId: 'b-kosice',
@@ -728,6 +793,14 @@ export function vytvorDemoData(dnes: string): Databaza {
         cas: `${pridajDni(dnes, -1)}T20:17`,
       },
       {
+        id: 's-2b',
+        bytId: 'b-kosice',
+        vlakno: 'n-kovac',
+        od: 'prenajimatel',
+        text: 'Dobrý deň, ďakujem za správu. Inštalatéra vám dohodnem, ozve sa vám telefonicky. Nájom prosím pošlite s VS z aplikácie, nech sa platba sama spáruje.',
+        cas: `${pridajDni(dnes, -1)}T21:02`,
+      },
+      {
         id: 's-3',
         bytId: 'b-petrzalka',
         vlakno: 'n-benkova',
@@ -742,6 +815,14 @@ export function vytvorDemoData(dnes: string): Databaza {
         od: 'najomnik',
         text: 'Dobrý deň, áno, rada by som zostala aj ďalší rok.',
         cas: `${pridajDni(dnes, -5)}T12:41`,
+      },
+      {
+        id: 's-4b',
+        bytId: 'b-petrzalka',
+        vlakno: 'n-benkova',
+        od: 'prenajimatel',
+        text: 'Výborne, teší ma to. Pripravím dodatok o predĺžení a pošlem vám ho na podpis.',
+        cas: `${pridajDni(dnes, -5)}T13:05`,
       },
       {
         id: 's-5',

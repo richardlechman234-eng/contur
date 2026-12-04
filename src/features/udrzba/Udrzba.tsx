@@ -44,7 +44,7 @@ export default function Udrzba() {
                       <div><p className="font-bold">{p.kategoria}</p><p className="text-sm text-muted">{byt?.nazov}</p></div>
                       <StitokStavu stav={p.stav} />
                     </div>
-                    <p className="line-clamp-2 text-[15px]">{p.popis}</p>
+                    <p className="line-clamp-2 text-base">{p.popis}</p>
                     <p className="text-sm text-muted">{datum(p.vytvorene)} · {NALIEHAVOST[p.naliehavost]}{r ? ` · ${r.meno}` : ''}{p.cena ? ` · ${eur(p.cena)}` : ''}</p>
                   </Karta>
                 </button>
@@ -100,13 +100,13 @@ function DetailPoruchy({ porucha: p, zavri }: { porucha: Porucha; zavri: () => v
   return (
     <Dialog otvoreny zatvor={zavri} nadpis={p.kategoria} paticka={<><Tlacidlo varianta="secondary" onClick={zavri}>Zrušiť</Tlacidlo><Tlacidlo onClick={uloz}>Uložiť</Tlacidlo></>}>
       <div className="space-y-4">
-        <div className="space-y-1 text-[15px]">
+        <div className="space-y-1 text-base">
           <p>{p.popis}</p>
           <p className="text-muted">{byt?.nazov} · nahlásené {datumCas(p.vytvorene)}</p>
           <p className="text-muted">{najomnik ? `${najomnik.meno}, ${najomnik.telefon}` : ''} · doma: {p.kedyDoma}</p>
         </div>
         {p.fotky.length > 0 && (
-          <ul className="flex gap-2">{p.fotky.map((f, i) => <li key={i}>{f.startsWith('data:') ? <img src={f} alt={`Fotka poruchy ${i + 1}`} className="size-20 rounded-lg object-cover" /> : <span className="grid size-20 place-items-center rounded-lg bg-surface-2 p-1 text-center text-[12px] text-muted">{f}</span>}</li>)}</ul>
+          <ul className="flex gap-2">{p.fotky.map((f, i) => <li key={i}>{f.startsWith('data:') ? <img src={f} alt={`Fotka poruchy ${i + 1}`} className="size-20 rounded-lg object-cover" /> : <span className="grid size-20 place-items-center rounded-lg bg-surface-2 p-1 text-center text-[13px] text-muted">{f}</span>}</li>)}</ul>
         )}
         <Vyber label="Stav" value={stav} onChange={(e) => setStav(e.target.value as StavPoruchy)}>
           {(Object.keys(NAZVY_STAVOV_PORUCHY) as StavPoruchy[]).map((s) => <option key={s} value={s}>{NAZVY_STAVOV_PORUCHY[s]}</option>)}

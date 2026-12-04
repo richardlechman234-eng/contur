@@ -33,7 +33,9 @@ Toto je plán, nie hotová implementácia. Demo nemá server ani databázu.
 
 ## Cookies a analytika
 - Len nevyhnutné cookies (prihlásenie). Bez reklamných a analytických sledovačov.
-- Ak niekedy analytika: bez cookies, alebo s lištou, kde „Odmietnuť“ je rovnako výrazné ako „Prijať“.
+- Demo teraz zobrazuje len informačný pruh („Nepoužívame cookies na sledovanie ani reklamu“), nie lištu so súhlasom, lebo nie je k čomu súhlasiť.
+- **Ak niekedy pribudne analytika alebo iné nie nevyhnutné cookies, treba pridať lištu so súhlasom, kde „Odmietnuť“ je rovnako výrazné ako „Prijať“** (rovnaká veľkosť, farba aj poloha), bez predzaškrtnutých možností, a súhlas sa dá kedykoľvek odvolať v „Nastaveniach súkromia“.
+- Zoznam úložísk prehliadača je v `src/config/ulozisko.ts` a zobrazuje sa na stránke Cookies. Pri každej novej položke ho treba doplniť.
 
 ## Platby
 - Len PAY by square na účet prenajímateľa. Contur peniaze nedrží ani nepreposiela (inak by potreboval licenciu NBS).

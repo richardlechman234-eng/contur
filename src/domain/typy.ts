@@ -69,6 +69,8 @@ export interface Byt {
   poschodie: number
   energetickaTrieda: string
   cenaKupy: number
+  /** „V Košiciach“ – miesto podpisu v zmluvách */
+  miestoPodpisu?: string
   najom: number
   zalohy: Partial<Record<TypZalohy, number>>
   volnyOd?: string
@@ -165,6 +167,10 @@ export interface Zmluva {
   zalohy: Partial<Record<TypZalohy, number>>
   splatnostDen: number
   zabezpeka: number
+  zabezpekaZlozena?: string
+  pocetOsob?: number
+  vypovednaLehota?: number // mesiace
+  drobneOpravyDo?: number // €
   zvierata: string
   fajcenie: string
   udrzba: string
@@ -183,6 +189,9 @@ export type TypDokumentu =
   | 'vratenie-zabezpeky'
   | 'vyuctovanie'
   | 'potvrdenie-platby'
+  | 'gdpr-info'
+  | 'domovy-poriadok'
+  | 'nahrany'
 
 export interface Dokument {
   id: Id
@@ -193,6 +202,7 @@ export interface Dokument {
   vytvorene: string
   data: Record<string, string | number | boolean | string[]>
   podpisy: Podpis[]
+  nahral?: 'prenajimatel' | 'najomnik'
 }
 
 export interface PolozkaPredpisu {
@@ -211,6 +221,8 @@ export interface Predpis {
   suma: number
   splatnost: string
   vs: string
+  /** nájomník oznámil, že zaplatil (čaká na potvrdenie prenajímateľom) */
+  oznameneZaplatenie?: string
 }
 
 export interface Platba {

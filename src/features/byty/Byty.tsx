@@ -24,7 +24,7 @@ export default function Byty() {
     <div>
       <Hlavicka
         nadpis="Byty"
-        popis={`${db.byty.length} z ${plan.maxBytov} bytov v pláne ${plan.nazov}`}
+        popis={`Vaše byty, nájomníci a merače. Máte ${db.byty.length} z ${plan.maxBytov} bytov v pláne ${plan.nazov}.`}
         akcie={
           <Tlacidlo ikona={<Plus size={18} />} onClick={() => setNovy(true)}>
             Pridať byt
@@ -49,7 +49,7 @@ export default function Byty() {
                     <div className="flex items-start justify-between gap-3">
                       <div className="min-w-0">
                         <h2 className="font-bold">{b.nazov}</h2>
-                        <p className="text-[15px] text-muted">
+                        <p className="text-base text-muted">
                           {b.adresa}, {b.mesto}
                         </p>
                       </div>
@@ -68,7 +68,7 @@ export default function Byty() {
                         {stav.text}
                       </Stitok>
                     </div>
-                    <dl className="mt-4 grid grid-cols-2 gap-3 border-t border-line pt-3 text-[15px]">
+                    <dl className="mt-4 grid grid-cols-2 gap-3 border-t border-line pt-3 text-base">
                       <div>
                         <dt className="text-sm text-muted">Nájomník</dt>
                         <dd className="font-medium">{n?.meno ?? '—'}</dd>

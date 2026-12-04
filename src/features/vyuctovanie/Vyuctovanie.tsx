@@ -11,6 +11,7 @@ import { Tlacidlo, TlacidloOdkaz } from '../../components/ui/Button'
 import { Pole, Vyber } from '../../components/ui/Pole'
 import { Prazdne, Upozornenie } from '../../components/ui/Stavy'
 import { Stitok } from '../../components/ui/Stitok'
+import { Vysvetlivka } from '../../components/ui/Vysvetlivka'
 
 export default function Vyuctovanie() {
   const db = useDb((s) => s.db)
@@ -25,7 +26,7 @@ export default function Vyuctovanie() {
 
   return (
     <div className="space-y-6">
-      <Hlavicka nadpis="Vyúčtovanie" popis="Ročné vyúčtovanie záloh za energie a služby." />
+      <Hlavicka nadpis="Vyúčtovanie" popis={<>Raz ročne porovnáte zálohy<Vysvetlivka pojem="zalohy" /> so skutočnými nákladmi.<Vysvetlivka pojem="vyuctovanie" /></>} />
       {zmluvy.length === 0 ? <Prazdne nadpis="Nemáte zmluvu na vyúčtovanie" /> : (
         <>
           <div className="grid gap-3 sm:grid-cols-[2fr_1fr]">
@@ -108,7 +109,7 @@ function Formular({ zmluvaId, rok }: { zmluvaId: string; rok: number }) {
         <Sekcia nadpis="1. Zaplatené zálohy">
           <Karta className="p-4">
             {predpisy.length === 0 ? <p className="text-muted">V roku {rok} nie sú predpisy pre túto zmluvu.</p> : (
-              <dl className="space-y-1.5 text-[15px]">
+              <dl className="space-y-1.5 text-base">
                 {typy.map((t) => <div key={t} className="flex justify-between"><dt>{NAZVY_ZALOH[t]}</dt><dd className="num font-semibold">{eur(zalohy[t] ?? 0)}</dd></div>)}
                 <p className="pt-1 text-sm text-muted">Spočítané z {predpisy.length} predpisov a prijatých platieb.</p>
               </dl>
@@ -117,7 +118,7 @@ function Formular({ zmluvaId, rok }: { zmluvaId: string; rok: number }) {
         </Sekcia>
         <Sekcia nadpis="2. Skutočné náklady">
           <Karta className="space-y-4 p-4">
-            <p className="text-[15px] text-muted">Prepíšte sumy z ročného vyúčtovania správcu domu a faktúr dodávateľov.</p>
+            <p className="text-base text-muted">Prepíšte sumy z ročného vyúčtovania správcu domu a faktúr dodávateľov.</p>
             {typy.map((t) => <Pole key={t} label={`${NAZVY_ZALOH[t]} (€)`} inputMode="decimal" value={naklady[t]} onChange={(e) => { setNaklady({ ...naklady, [t]: e.target.value }); setChyba('') }} />)}
           </Karta>
         </Sekcia>
@@ -126,7 +127,7 @@ function Formular({ zmluvaId, rok }: { zmluvaId: string; rok: number }) {
             <Karta className="space-y-4 p-4">
               {merace.map((m) => (
                 <fieldset key={m.id} className="grid grid-cols-2 gap-3">
-                  <legend className="col-span-2 mb-1 text-[15px] font-semibold">{NAZVY_MERACOV[m.typ]} ({JEDNOTKY_MERACOV[m.typ]})</legend>
+                  <legend className="col-span-2 mb-1 text-base font-semibold">{NAZVY_MERACOV[m.typ]} ({JEDNOTKY_MERACOV[m.typ]})</legend>
                   <Pole label="Začiatok roka" inputMode="decimal" value={odpocty[m.id].z} onChange={(e) => setOdpocty({ ...odpocty, [m.id]: { ...odpocty[m.id], z: e.target.value } })} />
                   <Pole label="Koniec roka" inputMode="decimal" value={odpocty[m.id].k} onChange={(e) => setOdpocty({ ...odpocty, [m.id]: { ...odpocty[m.id], k: e.target.value } })} />
                 </fieldset>
@@ -137,7 +138,7 @@ function Formular({ zmluvaId, rok }: { zmluvaId: string; rok: number }) {
       </div>
       <Sekcia nadpis="Výsledok">
         <Karta className="space-y-4 p-4 lg:sticky lg:top-6">
-          <table className="w-full text-[15px]">
+          <table className="w-full text-base">
             <caption className="sr-only">Výsledok vyúčtovania</caption>
             <thead><tr className="text-left text-sm text-muted"><th className="pb-1 font-medium">Položka</th><th className="pb-1 text-right font-medium">Rozdiel</th></tr></thead>
             <tbody>
@@ -150,7 +151,7 @@ function Formular({ zmluvaId, rok }: { zmluvaId: string; rok: number }) {
           </div>
           <div>
             <p className="text-sm font-semibold">Návrh nových mesačných záloh</p>
-            <ul className="mt-1 text-[15px]">{Object.entries(r.noveZalohyMesacne).map(([t, s]) => <li key={t} className="flex justify-between"><span>{NAZVY_ZALOH[t as TypZalohy]}</span><span className="num">{eur(s ?? 0)} <span className="text-muted">(teraz {eur(z.zalohy[t as TypZalohy] ?? 0)})</span></span></li>)}</ul>
+            <ul className="mt-1 text-base">{Object.entries(r.noveZalohyMesacne).map(([t, s]) => <li key={t} className="flex justify-between"><span>{NAZVY_ZALOH[t as TypZalohy]}</span><span className="num">{eur(s ?? 0)} <span className="text-muted">(teraz {eur(z.zalohy[t as TypZalohy] ?? 0)})</span></span></li>)}</ul>
           </div>
           {chyba && <p role="alert" className="text-sm font-medium text-err-ink">{chyba}</p>}
           <div className="flex flex-col gap-2">

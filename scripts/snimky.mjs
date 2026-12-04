@@ -5,10 +5,11 @@ const base = process.argv[2] ?? 'http://localhost:5191/contur/'
 const ciel = process.env.CIEL ?? 'qa/snimky'
 mkdirSync(ciel, { recursive: true })
 const zoznam = (process.env.CESTY ?? '/,/app,/najomnik,/app/prihlasky').split(',')
-const sirky = (process.env.SIRKY ?? '360,1440').split(',').map(Number)
+const sirky = (process.env.SIRKY ?? '375,1280').split(',').map(Number)
 const browser = await chromium.launch({ channel: 'chrome' })
 for (const w of sirky) {
   const page = await browser.newPage({ viewport: { width: w, height: 900 } })
+  if (!process.env.PREHLIADKA) await page.addInitScript(() => { localStorage.setItem('contur-prehliadka', '1'); localStorage.setItem('contur-info-sukromie', '1') })
   if (process.env.TMAVY) await page.addInitScript(() => localStorage.setItem('contur-ui', JSON.stringify({ state: { tema: 'tmava', demoNajomnikId: 'n-kovac' }, version: 0 })))
   for (const c of zoznam) {
     await page.goto(`${base}#${c}`)

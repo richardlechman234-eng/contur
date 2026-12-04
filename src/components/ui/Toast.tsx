@@ -19,7 +19,7 @@ export function ToastOblast() {
           role={toast.typ === 'chyba' ? 'alert' : 'status'}
           className={`pointer-events-auto flex w-full max-w-md items-center gap-3 rounded-card px-4 py-3 shadow-lg ${toast.typ === 'chyba' ? 'bg-err text-white' : 'bg-ink text-surface'}`}
         >
-          <p className="flex-1 text-[15px]">{toast.text}</p>
+          <p className="flex-1 text-base">{toast.text}</p>
           {toast.vratit && (
             <button
               type="button"

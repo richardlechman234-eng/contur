@@ -1,109 +1,299 @@
+import type { ComponentType, ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import {
   AlertCircle,
   Wrench,
-  ClipboardCheck,
   Megaphone,
-  Users,
-  FileText,
+  FileSignature,
   QrCode,
-  Gauge,
-  ChartColumn,
+  Camera,
+  FileText,
   ShieldCheck,
-  Lock,
   Server,
-  ArrowRight,
+  Lock,
+  Wallet,
+  Check,
 } from 'lucide-react'
-import { VerejneRozlozenie } from '../../components/layout/VerejneRozlozenie'
+import { VerejneRozlozenie, usePrechodNaSekciu } from '../../components/layout/VerejneRozlozenie'
 import { Vrstevnice } from '../../components/Vrstevnice'
 import { triedyTlacidla } from '../../components/ui/Button'
 import { PLANY, JEDNORAZOVE_SLUZBY } from '../../config/ceny'
 import { eur } from '../../domain/format'
 
-const KROKY = [
-  {
-    ikona: Megaphone,
-    nadpis: 'Inzerát',
-    text: 'Napíšete ho raz, skopírujete na Nehnuteľnosti.sk, Bazoš alebo Facebook.',
-  },
-  {
-    ikona: Users,
-    nadpis: 'Záujemcovia a prihlášky',
-    text: 'Termíny obhliadok, prihláška cez odkaz, porovnanie uchádzačov vedľa seba.',
-  },
-  {
-    ikona: FileText,
-    nadpis: 'Zmluva a odovzdanie',
-    text: 'Sprievodca zmluvou podľa slovenských pravidiel a preberací protokol.',
-  },
-  {
-    ikona: QrCode,
-    nadpis: 'Platby a vyúčtovanie',
-    text: 'Predpis s QR kódom, párovanie platieb, upomienky a ročné vyúčtovanie.',
-  },
-]
+type Ikona = ComponentType<{ size?: number; className?: string; 'aria-hidden'?: boolean }>
 
-const FUNKCIE = [
+/* ---------- Ilustrácie (čisté CSS/SVG, žiadne fotky) ---------- */
+
+function IlustraciaUlohy() {
+  return (
+    <div
+      aria-hidden="true"
+      className="rounded-card border border-line bg-surface p-3 text-left shadow-[0_16px_40px_-28px_rgba(27,31,34,0.5)]"
+    >
+      <p className="font-display text-base font-extrabold">Čo treba dnes vybaviť</p>
+      {[
+        {
+          i: AlertCircle,
+          c: 'bg-err-soft text-err-ink',
+          t: 'Pán Kováč mešká 6 dní',
+          b: 'Pripomenúť',
+          p: true,
+        },
+        {
+          i: Wrench,
+          c: 'bg-warn-soft text-warn-ink',
+          t: 'Kvapká batéria v kúpeľni',
+          b: 'Priradiť',
+        },
+      ].map((x) => (
+        <div
+          key={x.t}
+          className="mt-2 flex items-center gap-2 rounded-[10px] border border-line p-2"
+        >
+          <span className={`grid size-7 shrink-0 place-items-center rounded-full ${x.c}`}>
+            <x.i size={14} />
+          </span>
+          <span className="min-w-0 flex-1 truncate text-[13px] font-semibold">{x.t}</span>
+          <span
+            className={`shrink-0 rounded-md px-2 py-1 text-[13px] font-semibold ${x.p ? 'bg-accent text-white' : 'border border-line-strong'}`}
+          >
+            {x.b}
+          </span>
+        </div>
+      ))}
+    </div>
+  )
+}
+
+/** Dekoratívny „QR“ – nie je to skutočný platobný kód. */
+function FalosnyQr({ className = '' }: { className?: string }) {
+  const m = [
+    '1111111010101111111',
+    '1000001001101000001',
+    '1011101011001011101',
+    '1011101000101011101',
+    '1011101010101011101',
+    '1000001011001000001',
+    '1111111010101111111',
+    '0000000011100000000',
+    '1101011101011010110',
+    '0110100010110101001',
+    '1011011101001110110',
+    '0000000010110010011',
+    '1111111001011010101',
+    '1000001011100101100',
+    '1011101000111010011',
+    '1011101011010101110',
+    '1011101001101011001',
+    '1000001010010110100',
+    '1111111011101001011',
+  ]
+  return (
+    <svg viewBox="0 0 19 19" className={className} shapeRendering="crispEdges" aria-hidden="true">
+      <rect width="19" height="19" fill="#fff" />
+      {m.flatMap((r, y) =>
+        [...r].map((v, x) =>
+          v === '1' ? (
+            <rect key={`${x}-${y}`} x={x} y={y} width="1" height="1" fill="#1B1F22" />
+          ) : null,
+        ),
+      )}
+    </svg>
+  )
+}
+
+function IlustraciaTelefon() {
+  return (
+    <div
+      aria-hidden="true"
+      className="mx-auto w-44 rounded-[26px] border-[6px] border-[#1B1F22] bg-white p-3 text-[#1B1F22] shadow-[0_16px_40px_-24px_rgba(27,31,34,0.6)]"
+    >
+      <div className="mx-auto mb-2 h-1 w-10 rounded-full bg-[#E2DFD8]" />
+      <p className="text-center text-[13px] font-semibold text-[#565C61]">Nájom za december</p>
+      <FalosnyQr className="mx-auto my-2 w-24" />
+      <p className="num text-center text-lg font-extrabold">545,00 €</p>
+      <span className="mt-2 block rounded-lg bg-[#48604A] py-1.5 text-center text-[13px] font-semibold text-white">
+        Zaplatiť v banke
+      </span>
+    </div>
+  )
+}
+
+/* ---------- Karta roly ---------- */
+
+interface KartaProps {
+  nadpis: string
+  veta: string
+  body: { i: Ikona; t: string }[]
+  tlacidlo: string
+  kam: string
+  varianta: 'primary' | 'ok'
+  ilustracia: ReactNode
+  pozadie: string
+  doplnok?: ReactNode
+}
+
+function KartaRoly({
+  nadpis,
+  veta,
+  body,
+  tlacidlo,
+  kam,
+  varianta,
+  ilustracia,
+  pozadie,
+  doplnok,
+}: KartaProps) {
+  return (
+    <article
+      className={`relative flex h-full flex-col overflow-hidden rounded-[20px] border border-line p-5 sm:p-7 ${pozadie}`}
+    >
+      <Vrstevnice className="pointer-events-none absolute -right-48 -bottom-24 w-[560px] opacity-70" />
+      <div className="relative flex flex-1 flex-col">
+        <h2 className="text-[28px] leading-tight font-extrabold sm:text-[32px]">{nadpis}</h2>
+        <p className="mt-2 text-lg">{veta}</p>
+        <ul className="mt-5 space-y-3">
+          {body.map((b) => (
+            <li key={b.t} className="flex items-center gap-3 text-base font-medium">
+              <span className="grid size-9 shrink-0 place-items-center rounded-full bg-surface">
+                <b.i
+                  size={18}
+                  className={varianta === 'ok' ? 'text-ok-ink' : 'text-accent-ink'}
+                  aria-hidden
+                />
+              </span>
+              {b.t}
+            </li>
+          ))}
+        </ul>
+        <div className="mt-6">
+          <Link to={kam} className={triedyTlacidla(varianta, 'lg', 'w-full sm:w-auto')}>
+            {tlacidlo}
+          </Link>
+          {doplnok}
+        </div>
+        <div className="mt-auto pt-6">{ilustracia}</div>
+      </div>
+    </article>
+  )
+}
+
+/* ---------- Mini obrazovky ku krokom ---------- */
+
+function MiniObrazovka({ children }: { children: ReactNode }) {
+  return (
+    <div
+      aria-hidden="true"
+      className="h-28 overflow-hidden rounded-[12px] border border-line bg-bg p-3"
+    >
+      {children}
+    </div>
+  )
+}
+const Riadok = ({ w, tmavy }: { w: string; tmavy?: boolean }) => (
+  <span
+    className={`block h-2 rounded-full ${tmavy ? 'bg-ink/70' : 'bg-line-strong'}`}
+    style={{ width: w }}
+  />
+)
+
+const KROKY: { nadpis: string; veta: string; obrazok: ReactNode }[] = [
   {
-    ikona: AlertCircle,
-    nadpis: 'Ranný prehľad',
-    text: 'Čo treba dnes vybaviť, zoradené podľa naliehavosti. Každá vec jedným tlačidlom.',
+    nadpis: 'Inzerát',
+    veta: 'Napíšete ho raz a skopírujete na Nehnuteľnosti.sk, Bazoš aj Facebook.',
+    obrazok: (
+      <MiniObrazovka>
+        <div className="space-y-1.5">
+          <Riadok w="70%" tmavy />
+          <Riadok w="95%" />
+          <Riadok w="85%" />
+        </div>
+        <div className="mt-3 flex flex-wrap gap-1.5">
+          {['Nehnuteľnosti', 'Bazoš', 'Facebook'].map((p) => (
+            <span
+              key={p}
+              className="rounded-md border border-line-strong bg-surface px-1.5 py-0.5 text-[13px] font-semibold"
+            >
+              {p}
+            </span>
+          ))}
+        </div>
+      </MiniObrazovka>
+    ),
   },
   {
-    ikona: QrCode,
-    nadpis: 'QR platby PAY by square',
-    text: 'Nájomník naskenuje kód v banke a platba je vyplnená. Peniaze idú priamo na váš účet.',
+    nadpis: 'Výber nájomníka',
+    veta: 'Prihlášky porovnáte vedľa seba aj s pomerom nájmu k príjmu.',
+    obrazok: (
+      <MiniObrazovka>
+        {[
+          ['Martina Š.', '29 %', 'bg-ok-soft text-ok-ink'],
+          ['Daniel K.', '50 %', 'bg-err-soft text-err-ink'],
+        ].map(([m, p, c]) => (
+          <div
+            key={m}
+            className="mb-2 flex items-center justify-between rounded-lg border border-line bg-surface px-2 py-1.5 text-[13px] font-semibold"
+          >
+            <span>{m}</span>
+            <span className={`rounded-md px-1.5 ${c}`}>{p}</span>
+          </div>
+        ))}
+      </MiniObrazovka>
+    ),
   },
   {
-    ikona: ClipboardCheck,
-    nadpis: 'Preverenie nájomníka',
-    text: 'Pomer nájmu k príjmu, referencie, kontrola v registroch. Bez rodných čísel.',
+    nadpis: 'Zmluva',
+    veta: 'Sprievodca podľa slovenských pravidiel, podpis a preberací protokol.',
+    obrazok: (
+      <MiniObrazovka>
+        <div className="space-y-1.5">
+          <Riadok w="50%" tmavy />
+          <Riadok w="100%" />
+          <Riadok w="90%" />
+          <Riadok w="96%" />
+        </div>
+        <p className="mt-3 flex items-center gap-1 text-[13px] font-semibold text-ok-ink">
+          <Check size={14} /> Podpísané oboma stranami
+        </p>
+      </MiniObrazovka>
+    ),
   },
   {
-    ikona: FileText,
-    nadpis: 'Slovenské dokumenty',
-    text: 'Nájomná zmluva, protokol, dodatok, výpoveď, vrátenie zábezpeky.',
-  },
-  {
-    ikona: Wrench,
-    nadpis: 'Údržba',
-    text: 'Nájomník nahlási poruchu s fotkou, vy ju priradíte remeselníkovi. Cena ide do výdavkov.',
-  },
-  {
-    ikona: Gauge,
-    nadpis: 'Vyúčtovanie záloh',
-    text: 'Zálohy, skutočné náklady, merače. Preplatok alebo nedoplatok a návrh nových záloh.',
-  },
-  {
-    ikona: ChartColumn,
-    nadpis: 'Podklad pre dane',
-    text: 'Príjmy a výdavky z prenájmu za rok, export pre účtovníka.',
-  },
-  {
-    ikona: Users,
-    nadpis: 'Portál pre nájomníka',
-    text: 'Platba s QR kódom, zmluva, poruchy, merače a správy. Nájomník za Contur neplatí.',
+    nadpis: 'Platby a vyúčtovanie',
+    veta: 'QR kód na každý mesiac, upomienky a ročné vyúčtovanie energií.',
+    obrazok: (
+      <MiniObrazovka>
+        <div className="flex items-center gap-3">
+          <FalosnyQr className="w-20 shrink-0" />
+          <div className="text-[13px]">
+            <p className="font-semibold text-muted">December</p>
+            <p className="num text-base font-extrabold">900,00 €</p>
+            <p className="font-semibold text-ok-ink">Zaplatené</p>
+          </div>
+        </div>
+      </MiniObrazovka>
+    ),
   },
 ]
 
 const OTAZKY = [
   [
     'Drží Contur moje peniaze?',
-    'Nie. Nájomník platí priamo na váš účet. Contur len vytvorí QR kód a platbu spáruje podľa variabilného symbolu.',
+    'Nie. Nájomník platí priamo na váš účet. Contur len vytvorí QR kód a platbu spáruje.',
   ],
   [
-    'Pripája sa Contur k mojej banke?',
-    'Nie. Výpis z banky si stiahnete ako súbor CSV a nahráte ho. Platby sa spárujú automaticky.',
+    'Je to ako Airbnb?',
+    'Nie. Contur je na dlhodobý nájom a nehľadá vám nájomníkov. Pomáha so všetkým, čo príde potom.',
+  ],
+  [
+    'Pripája sa k mojej banke?',
+    'Nie. Výpis si stiahnete ako súbor a nahráte ho. Platby sa spárujú samy.',
   ],
   [
     'Sú zmluvy právne v poriadku?',
-    'Sú to vzory podľa slovenských pravidiel. Pred použitím ich dajte skontrolovať advokátovi, alebo si objednajte kontrolu ako doplnkovú službu.',
+    'Sú to vzory podľa slovenských pravidiel. Pred použitím ich dajte skontrolovať advokátovi.',
   ],
-  [
-    'Nahrádza Contur realitné portály?',
-    'Nie. Inzerát ďalej dávate na portály, ktoré poznáte. Contur prevezme všetko, čo príde potom.',
-  ],
-  ['Platí niečo nájomník?', 'Nie. Nájomník používa svoj portál zadarmo.'],
+  ['Platí niečo nájomník?', 'Nie. Portál pre nájomníka je vždy zadarmo.'],
   [
     'Čo sa stane s údajmi neúspešných uchádzačov?',
     'Automaticky sa vymažú najneskôr po 6 mesiacoch.',
@@ -111,239 +301,167 @@ const OTAZKY = [
 ]
 
 export default function Uvod() {
+  const prejdi = usePrechodNaSekciu()
   return (
-    <VerejneRozlozenie
-      navigacia={
-        <nav aria-label="Úvod">
-          <ul className="flex items-center gap-1 text-[15px] font-medium">
-            <li className="hidden sm:block">
-              <a
-                href="#/"
-                onClick={(e) => {
-                  e.preventDefault()
-                  document.getElementById('cennik')?.scrollIntoView({ behavior: 'smooth' })
-                }}
-                className="inline-flex min-h-11 items-center rounded-lg px-3 hover:bg-surface-2"
+    <VerejneRozlozenie>
+      <section aria-labelledby="kto" className="mx-auto max-w-6xl px-4 pt-6 pb-12 sm:px-6 sm:pt-10">
+        <h1 id="kto" className="text-[32px] leading-tight font-extrabold sm:text-5xl">
+          Ako vám Contur pomôže?
+        </h1>
+        <p className="mt-2 text-lg text-muted">Vyberte, kto ste. Demo je bez registrácie.</p>
+        <div className="mt-6 grid gap-4 md:grid-cols-2 md:items-stretch">
+          <KartaRoly
+            nadpis="Prenajímam byt"
+            veta="Nájomník, zmluva, platby a vyúčtovanie na jednom mieste. Bez Excelu a bez realitky."
+            body={[
+              { i: Megaphone, t: 'Inzerát a výber nájomníka' },
+              { i: FileSignature, t: 'Zmluva podľa slovenských pravidiel' },
+              { i: Wallet, t: 'QR platby priamo na váš účet' },
+            ]}
+            tlacidlo="Vyskúšať ako prenajímateľ"
+            kam="/app"
+            varianta="primary"
+            pozadie="bg-bg"
+            ilustracia={<IlustraciaUlohy />}
+            doplnok={
+              <button
+                type="button"
+                onClick={() => prejdi('cennik')}
+                className="mt-1 flex min-h-11 items-center text-base font-semibold text-accent-ink underline underline-offset-4"
               >
                 Cenník
-              </a>
-            </li>
-            <li>
-              <Link to="/app" className={triedyTlacidla('secondary', 'sm')}>
-                Demo
-              </Link>
-            </li>
-          </ul>
-        </nav>
-      }
-    >
-      <section className="relative overflow-hidden border-b border-line bg-surface">
-        <Vrstevnice className="pointer-events-none absolute top-1/2 left-1/2 w-[1200px] max-w-none -translate-x-1/4 -translate-y-1/2 opacity-80" />
-        <div className="relative mx-auto grid max-w-6xl gap-10 px-4 py-12 sm:px-6 sm:py-20 lg:grid-cols-[1.1fr_1fr] lg:items-center">
-          <div>
-            <p className="mb-3 font-semibold text-accent-ink">Pre prenajímateľov 1 až 20 bytov</p>
-            <h1 className="text-[40px] leading-[1.05] font-extrabold sm:text-6xl">
-              Prenájom bytu bez Excelu a bez realitky
-            </h1>
-            <p className="mt-5 max-w-xl text-lg text-muted">
-              Inzerát, výber nájomníka, zmluva, QR platby, vyúčtovanie a podklady pre dane. Podľa
-              slovenských pravidiel, v jednej aplikácii.
-            </p>
-            <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-              <Link to="/app" className={triedyTlacidla('primary', 'lg')}>
-                Vstúpiť do dema ako prenajímateľ
-              </Link>
-              <Link to="/najomnik" className={triedyTlacidla('secondary', 'lg')}>
-                Vstúpiť do dema ako nájomník
-              </Link>
-            </div>
-            <p className="mt-3 text-sm text-muted">Bez registrácie. Údaje v deme sú vymyslené.</p>
-          </div>
-          <div aria-hidden="true" className="mx-auto w-full max-w-md">
-            <div className="rounded-[20px] border border-line bg-bg p-4 shadow-[0_24px_60px_-30px_rgba(27,31,34,0.35)]">
-              <p className="px-1 text-sm text-muted">Dnes</p>
-              <p className="px-1 font-display text-xl font-extrabold">Čo treba dnes vybaviť</p>
-              <div className="mt-3 space-y-2.5">
-                {[
-                  {
-                    i: AlertCircle,
-                    c: 'bg-err-soft text-err-ink',
-                    t: 'Pán Kováč mešká s nájmom 6 dní.',
-                    b: 'Poslať pripomienku',
-                    p: true,
-                  },
-                  {
-                    i: Wrench,
-                    c: 'bg-warn-soft text-warn-ink',
-                    t: 'Nová porucha: kvapká batéria v kúpeľni.',
-                    b: 'Priradiť remeselníkovi',
-                  },
-                  {
-                    i: ClipboardCheck,
-                    c: 'bg-accent-soft text-accent-ink',
-                    t: 'Nová prihláška: Martina Š.',
-                    b: 'Posúdiť',
-                  },
-                ].map((x) => (
-                  <div key={x.t} className="rounded-card border border-line bg-surface p-3">
-                    <div className="flex gap-2.5">
-                      <span
-                        className={`grid size-8 shrink-0 place-items-center rounded-full ${x.c}`}
-                      >
-                        <x.i size={16} />
-                      </span>
-                      <p className="text-[15px] font-semibold">{x.t}</p>
-                    </div>
-                    <span
-                      className={`mt-2.5 flex min-h-9 items-center justify-center rounded-[10px] text-sm font-semibold ${x.p ? 'bg-accent text-white' : 'border border-line-strong'}`}
-                    >
-                      {x.b}
-                    </span>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </div>
+              </button>
+            }
+          />
+          <KartaRoly
+            nadpis="Bývam v nájme"
+            veta="Platba nájmu cez QR, zmluva v mobile a porucha nahlásená za minútu. Pre nájomníka zadarmo."
+            body={[
+              { i: QrCode, t: 'Zaplatiť nájom naskenovaním' },
+              { i: Camera, t: 'Nahlásiť poruchu s fotkou' },
+              { i: FileText, t: 'Zmluva a vyúčtovanie vždy po ruke' },
+            ]}
+            tlacidlo="Vyskúšať ako nájomník"
+            kam="/najomnik"
+            varianta="ok"
+            pozadie="bg-ok-soft"
+            ilustracia={<IlustraciaTelefon />}
+            doplnok={
+              <span className="mt-1 flex min-h-11 items-center text-base text-muted">
+                Pozvánku vám pošle prenajímateľ.
+              </span>
+            }
+          />
         </div>
       </section>
 
-      <section className="mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-20" aria-labelledby="ako">
-        <h2 id="ako" className="text-3xl font-extrabold sm:text-4xl">
-          Ako to funguje
-        </h2>
-        <ol className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-          {KROKY.map((k, i) => (
-            <li key={k.nadpis} className="relative border-t-2 border-ink pt-4">
-              <span className="num text-sm font-bold text-accent-ink">0{i + 1}</span>
-              <h3 className="mt-1 text-lg font-bold">{k.nadpis}</h3>
-              <p className="mt-1 text-muted">{k.text}</p>
-            </li>
-          ))}
-        </ol>
-      </section>
-
-      <section className="border-y border-line bg-surface" aria-labelledby="funkcie">
-        <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-20">
-          <h2 id="funkcie" className="max-w-2xl text-3xl font-extrabold sm:text-4xl">
-            Všetko, čo dnes robíte v Exceli, e-mailoch a v banke
+      <section
+        id="ako"
+        aria-labelledby="ako-h"
+        className="scroll-mt-16 border-y border-line bg-surface"
+      >
+        <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-16">
+          <h2 id="ako-h" className="text-3xl font-extrabold">
+            Ako to funguje
           </h2>
-          <ul className="mt-10 grid gap-x-8 gap-y-8 sm:grid-cols-2 lg:grid-cols-4">
-            {FUNKCIE.map((f) => (
-              <li key={f.nadpis}>
-                <f.ikona size={24} className="text-accent-ink" aria-hidden />
-                <h3 className="mt-3 font-bold">{f.nadpis}</h3>
-                <p className="mt-1 text-[15px] text-muted">{f.text}</p>
+          <ol className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            {KROKY.map((k, n) => (
+              <li key={k.nadpis}>
+                {k.obrazok}
+                <h3 className="mt-3 text-lg font-bold">
+                  <span className="num text-accent-ink">{n + 1}.</span> {k.nadpis}
+                </h3>
+                <p className="mt-1 text-base text-muted">{k.veta}</p>
               </li>
             ))}
-          </ul>
+          </ol>
         </div>
       </section>
 
       <section
         id="cennik"
-        className="mx-auto max-w-6xl scroll-mt-4 px-4 py-14 sm:px-6 sm:py-20"
         aria-labelledby="cennik-h"
+        className="mx-auto max-w-6xl scroll-mt-16 px-4 py-12 sm:px-6 sm:py-16"
       >
-        <h2 id="cennik-h" className="text-3xl font-extrabold sm:text-4xl">
+        <h2 id="cennik-h" className="text-3xl font-extrabold">
           Cenník
         </h2>
-        <p className="mt-2 text-muted">
-          Za správu jedného bytu realitka berie zvyčajne 10 až 15 % z nájmu. Plán {PLANY[1].nazov} stojí{' '}
-          {eur(PLANY[1].mesacne)} mesačne za až {PLANY[1].maxBytov} bytov.
+        <p className="mt-2 text-base text-muted">
+          Realitka si za správu berie 10 až 15 % z nájmu. Contur má pevnú cenu.
         </p>
-        <ul className="mt-8 grid gap-4 md:grid-cols-3">
-          {PLANY.map((p) => (
-            <li
-              key={p.id}
-              className={`flex flex-col rounded-card border bg-surface p-5 ${p.id === 'start' ? 'border-ink' : 'border-line'}`}
-            >
-              <h3 className="text-xl font-bold">{p.nazov}</h3>
-              <p className="mt-1 text-[15px] text-muted">{p.popis}</p>
-              <p className="num mt-4 text-4xl font-extrabold">
-                {p.mesacne ? eur(p.mesacne) : '0 €'}
-                <span className="text-base font-medium text-muted"> / mesiac</span>
-              </p>
-              <p className="text-sm text-muted">
-                {p.rocne ? `alebo ${eur(p.rocne, 0)} ročne` : 'navždy'}
-              </p>
-              <ul className="mt-4 flex-1 space-y-1.5 text-[15px]">
-                {p.funkcie.map((f) => (
-                  <li key={f} className="flex gap-2">
-                    <span className="text-ok-ink" aria-hidden>
-                      ✓
-                    </span>
-                    {f}
-                  </li>
-                ))}
-              </ul>
-              <Link
-                to="/app"
-                className={triedyTlacidla(p.id === 'start' ? 'primary' : 'secondary', 'md', 'mt-5')}
+        <div
+          className="-mx-4 mt-6 overflow-x-auto px-4 pb-2 md:mx-0 md:overflow-visible md:px-0"
+          role="region"
+          aria-label="Plány, posuňte do strany"
+          tabIndex={0}
+        >
+          <ul className="flex snap-x snap-mandatory gap-3 md:grid md:grid-cols-3">
+            {PLANY.map((p) => (
+              <li
+                key={p.id}
+                className={`flex w-[78%] shrink-0 snap-center flex-col rounded-card border bg-surface p-5 md:w-auto ${p.id === 'start' ? 'border-ink' : 'border-line'}`}
               >
-                Vyskúšať demo
-              </Link>
-            </li>
-          ))}
-        </ul>
-        <div className="mt-6 rounded-card border border-line bg-surface p-5">
-          <h3 className="font-bold">Jednorazovo, keď to potrebujete</h3>
-          <ul className="mt-2 space-y-1 text-[15px]">
-            {JEDNORAZOVE_SLUZBY.map((s) => (
-              <li key={s.id} className="flex justify-between gap-4">
-                <span>{s.nazov}</span>
-                <span className="num font-semibold">{eur(s.cena, 0)}</span>
+                <h3 className="text-xl font-bold">{p.nazov}</h3>
+                <p className="num mt-2 text-4xl font-extrabold">
+                  {p.mesacne ? eur(p.mesacne) : '0 €'}
+                  <span className="text-base font-medium text-muted"> / mes.</span>
+                </p>
+                <p className="text-sm text-muted">
+                  {p.rocne ? `alebo ${eur(p.rocne, 0)} ročne` : 'navždy'}
+                </p>
+                <ul className="mt-4 flex-1 space-y-1.5 text-base">
+                  {p.funkcie.map((f) => (
+                    <li key={f} className="flex gap-2">
+                      <Check size={18} className="mt-0.5 shrink-0 text-ok-ink" aria-hidden />
+                      {f}
+                    </li>
+                  ))}
+                </ul>
               </li>
             ))}
           </ul>
         </div>
-        <p className="mt-3 text-sm text-muted">
-          Ceny sú orientačné. Nájomník za Contur nikdy neplatí.
+        <p className="mt-4 text-base">
+          Jednorazovo:{' '}
+          {JEDNORAZOVE_SLUZBY.map((s) => `${s.nazov.toLowerCase()} ${eur(s.cena, 0)}`).join(' · ')}.
+          Nájomník neplatí nikdy.
         </p>
       </section>
 
-      <section className="bg-ink text-surface" aria-labelledby="sukromie-h">
-        <div className="mx-auto grid max-w-6xl gap-10 px-4 py-14 sm:px-6 sm:py-20 lg:grid-cols-[1fr_1.4fr]">
-          <h2 id="sukromie-h" className="text-3xl font-extrabold text-surface sm:text-4xl">
+      <section
+        id="sukromie"
+        aria-labelledby="sukromie-h"
+        className="scroll-mt-16 bg-ink text-surface"
+      >
+        <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-16">
+          <h2 id="sukromie-h" className="text-3xl font-extrabold text-surface">
             Súkromie a bezpečnosť
           </h2>
-          <ul className="grid gap-6 sm:grid-cols-2">
+          <ul className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
             {[
-              {
-                i: ShieldCheck,
-                n: 'Žiadne sledovanie',
-                t: 'Bez reklamných a analytických sledovačov. Bez cookie lišty, lebo nie je čo odsúhlasiť.',
-              },
-              {
-                i: Server,
-                n: 'Údaje v EÚ',
-                t: 'Ostrá verzia bude bežať na serveroch v Európskej únii, šifrovaná pri prenose aj uložení.',
-              },
-              {
-                i: Lock,
-                n: 'Minimum údajov',
-                t: 'Nepýtame rodné čísla ani kópie občianskych preukazov. Neúspešní uchádzači sa mažú po 6 mesiacoch.',
-              },
-              {
-                i: QrCode,
-                n: 'Peniaze nedržíme',
-                t: 'Nájomník platí priamo na váš účet. Contur k vašim peniazom nemá prístup.',
-              },
+              { i: ShieldCheck, t: 'Žiadne sledovanie ani reklama.' },
+              { i: Server, t: 'Údaje budú uložené v Európskej únii.' },
+              { i: Lock, t: 'Nepýtame rodné čísla ani kópie dokladov.' },
+              { i: Wallet, t: 'Peniaze idú priamo na váš účet, nie cez nás.' },
             ].map((x) => (
-              <li key={x.n}>
-                <x.i size={24} aria-hidden className="text-[#F08A5D] dark:text-accent" />
-                <h3 className="mt-2 font-bold text-surface">{x.n}</h3>
-                <p className="mt-1 text-[15px] opacity-85">{x.t}</p>
+              <li key={x.t} className="flex items-start gap-3 text-lg">
+                <x.i
+                  size={24}
+                  aria-hidden
+                  className="mt-0.5 shrink-0 text-[#F08A5D] dark:text-accent"
+                />
+                {x.t}
               </li>
             ))}
           </ul>
         </div>
       </section>
 
-      <section className="mx-auto max-w-3xl px-4 py-14 sm:px-6 sm:py-20" aria-labelledby="faq">
-        <h2 id="faq" className="text-3xl font-extrabold sm:text-4xl">
+      <section aria-labelledby="faq" className="mx-auto max-w-3xl px-4 py-12 sm:px-6 sm:py-16">
+        <h2 id="faq" className="text-3xl font-extrabold">
           Časté otázky
         </h2>
-        <div className="mt-6 divide-y divide-line border-y border-line">
+        <div className="mt-5 divide-y divide-line border-y border-line">
           {OTAZKY.map(([o, a]) => (
             <details key={o} className="group">
               <summary className="flex min-h-14 cursor-pointer items-center justify-between gap-4 py-3 text-lg font-semibold">
@@ -355,18 +473,28 @@ export default function Uvod() {
                   +
                 </span>
               </summary>
-              <p className="pb-4 text-muted">{a}</p>
+              <p className="pb-4 text-base text-muted">{a}</p>
             </details>
           ))}
         </div>
-        <div className="mt-12 rounded-card border border-line bg-surface p-6 text-center">
-          <h2 className="text-2xl font-extrabold">Pozrite sa, ako to vyzerá</h2>
-          <p className="mt-1 text-muted">Demo má tri vymyslené byty a všetko, čo k nim patrí.</p>
-          <Link to="/app" className={triedyTlacidla('primary', 'lg', 'mt-5')}>
-            Vstúpiť do dema <ArrowRight size={18} aria-hidden />
-          </Link>
+      </section>
+
+      <section aria-labelledby="zaver" className="mx-auto max-w-6xl px-4 pb-14 sm:px-6">
+        <div className="rounded-[20px] border border-line bg-surface p-6 text-center sm:p-10">
+          <h2 id="zaver" className="text-2xl font-extrabold sm:text-3xl">
+            Pozrite sa, ako to vyzerá
+          </h2>
+          <div className="mt-5 flex flex-col justify-center gap-3 sm:flex-row">
+            <Link to="/app" className={triedyTlacidla('primary', 'lg')}>
+              Vyskúšať ako prenajímateľ
+            </Link>
+            <Link to="/najomnik" className={triedyTlacidla('ok', 'lg')}>
+              Vyskúšať ako nájomník
+            </Link>
+          </div>
         </div>
       </section>
     </VerejneRozlozenie>
   )
 }
+

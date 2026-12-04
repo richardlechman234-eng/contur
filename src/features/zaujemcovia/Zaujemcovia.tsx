@@ -72,7 +72,7 @@ export default function Zaujemcovia() {
             id={`stav-${u.id}`}
             value={u.stav}
             onChange={(e) => zmenStav(u, e.target.value as StavUchadzaca)}
-            className="min-h-11 rounded-[10px] border border-line-strong bg-surface px-2 text-[15px]"
+            className="min-h-11 rounded-[10px] border border-line-strong bg-surface px-2 text-base"
           >
             {STAVY.map((s) => (
               <option key={s.id} value={s.id}>
@@ -162,7 +162,7 @@ export default function Zaujemcovia() {
                 aria-label={s.nazov}
                 className="space-y-3 rounded-card bg-surface-2 p-2.5"
               >
-                <h2 className="flex items-center justify-between px-1 text-[15px] font-bold">
+                <h2 className="flex items-center justify-between px-1 text-base font-bold">
                   {s.nazov}
                   <span className="num text-muted">
                     {zoznam.filter((u) => u.stav === s.id).length}

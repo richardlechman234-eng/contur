@@ -12,7 +12,7 @@ interface Spolocne {
 function Obal({ id, label, napoveda, chyba, children, povinne }: Spolocne & { id: string; children: ReactNode; povinne?: boolean }) {
   return (
     <div className="space-y-1.5">
-      <label htmlFor={id} className="block text-[15px] font-semibold">
+      <label htmlFor={id} className="block text-base font-semibold">
         {label}
         {povinne && <span className="text-accent-ink"> *</span>}
       </label>

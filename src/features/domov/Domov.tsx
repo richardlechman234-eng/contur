@@ -9,6 +9,7 @@ import {
   Wrench,
   CircleCheck,
   ChevronRight,
+  Wallet,
 } from 'lucide-react'
 import { useDb } from '../../store/databaza'
 import { mesacnySuhrn, ulohyNaDnes, type Uloha, type TypUlohy } from '../../data/selektory'
@@ -36,6 +37,7 @@ const IKONY: Record<
   'nova-prihlaska': ClipboardCheck,
   odpocet: Gauge,
   'chyba-doklad': Receipt,
+  'oznamena-platba': Wallet,
 }
 const FARBY: Record<TypUlohy, string> = {
   'meska-najom': 'bg-err-soft text-err-ink',
@@ -44,6 +46,7 @@ const FARBY: Record<TypUlohy, string> = {
   'nova-prihlaska': 'bg-accent-soft text-accent-ink',
   odpocet: 'bg-surface-2 text-ink',
   'chyba-doklad': 'bg-surface-2 text-ink',
+  'oznamena-platba': 'bg-ok-soft text-ok-ink',
 }
 
 type Akcia = {
@@ -68,7 +71,11 @@ export default function Domov() {
           <h1 className="mt-1 text-[28px] leading-tight font-extrabold sm:text-4xl">
             Čo treba dnes vybaviť
           </h1>
-          <p className="mt-2 text-muted">
+          <p className="mt-3 text-lg font-semibold">
+            Tento mesiac čakáte <span className="num">{eur(suhrn.predpisane)}</span>, zatiaľ prišlo{" "}
+            <span className="num">{eur(suhrn.prijate)}</span>.
+          </p>
+          <p className="mt-1 text-muted">
             {ulohy.length === 0
               ? 'Všetko je vybavené.'
               : `Máte ${ulohy.length} ${ulohy.length === 1 ? 'vec' : ulohy.length < 5 ? 'veci' : 'vecí'} na vybavenie. Najnaliehavejšie sú hore.`}
@@ -101,7 +108,7 @@ export default function Domov() {
                     </span>
                     <div className="min-w-0">
                       <p className="font-semibold">{u.nadpis}</p>
-                      <p className="mt-0.5 text-[15px] text-muted">{u.popis}</p>
+                      <p className="mt-0.5 text-base text-muted">{u.popis}</p>
                     </div>
                   </div>
                   <div className="flex shrink-0 gap-2 sm:justify-end">
@@ -163,6 +170,11 @@ export default function Domov() {
                         Požiadať o odpočet
                       </Tlacidlo>
                     )}
+                    {u.typ === 'oznamena-platba' && (
+                      <Tlacidlo varianta={v} plnaSirka className="sm:w-auto" onClick={() => navigate(`/app/platby?m=${db.predpisy.find((p) => p.id === u.refId)?.mesiac ?? ''}&p=${u.refId}`)}>
+                        Potvrdiť platbu
+                      </Tlacidlo>
+                    )}
                     {u.typ === 'chyba-doklad' && (
                       <Tlacidlo
                         varianta="secondary"
@@ -188,7 +200,7 @@ export default function Domov() {
           </h2>
           <Link
             to="/app/platby"
-            className="inline-flex min-h-11 items-center gap-1 text-[15px] font-semibold text-accent-ink"
+            className="inline-flex min-h-11 items-center gap-1 text-base font-semibold text-accent-ink"
           >
             Platby <ChevronRight size={18} aria-hidden />
           </Link>
@@ -358,7 +370,7 @@ function DialogAkcie({ akcia, zavri, den }: { akcia: Akcia; zavri: () => void; d
         }
       >
         <div className="space-y-4">
-          <p className="text-[15px]">{porucha.popis}</p>
+          <p className="text-base">{porucha.popis}</p>
           <p className="text-sm text-muted">Nájomník je doma: {porucha.kedyDoma}</p>
           <Vyber
             label="Remeselník"
@@ -372,7 +384,7 @@ function DialogAkcie({ akcia, zavri, den }: { akcia: Akcia; zavri: () => void; d
             ))}
           </Vyber>
           {r && (
-            <p className="rounded-[12px] bg-surface-2 p-3 text-[15px]">
+            <p className="rounded-[12px] bg-surface-2 p-3 text-base">
               Zavolajte:{' '}
               <a
                 className="font-semibold text-accent-ink underline"
@@ -473,7 +485,7 @@ function DialogAkcie({ akcia, zavri, den }: { akcia: Akcia; zavri: () => void; d
         ) : (
           <div className="space-y-3">
             <p>Nájomníkovi odošleme správu:</p>
-            <p className="rounded-[12px] bg-surface-2 p-3 text-[15px]">
+            <p className="rounded-[12px] bg-surface-2 p-3 text-base">
               Dobrý deň, oznamujem, že nájomnú zmluvu nebudem predlžovať. Nájom skončí{' '}
               {datum(zmluva.do)}. Dohodnime si, prosím, termín odovzdania bytu.
             </p>
@@ -526,7 +538,7 @@ function DialogAkcie({ akcia, zavri, den }: { akcia: Akcia; zavri: () => void; d
         }
       >
         <p className="mb-2">Správu dostanú: {aktivni.map((n) => n.meno).join(', ')}.</p>
-        <p className="rounded-[12px] bg-surface-2 p-3 text-[15px] whitespace-pre-line">
+        <p className="rounded-[12px] bg-surface-2 p-3 text-base whitespace-pre-line">
           {textOdpoctu}
         </p>
       </Dialog>

@@ -7,9 +7,9 @@ const base = process.argv[2] ?? 'http://localhost:5191/contur/'
 const cesty = ['/', '/pravne/podmienky', '/pravne/sukromie', '/pravne/cookies', '/byt/b-zilina', '/prihlaska/b-zilina',
   '/app', '/app/byty', '/app/byty/b-kosice', '/app/inzerat', '/app/zaujemcovia', '/app/prihlasky', '/app/zmluvy', '/app/zmluvy/nova',
   '/app/zmluvy/z-kovac', '/app/dokumenty/d-protokol-kovac', '/app/dokumenty/d-vyuct-benkova', '/app/platby', '/app/vyuctovanie', '/app/naklady',
-  '/app/udrzba', '/app/remeselnici', '/app/spravy', '/app/nastavenia', '/app/spatna-vazba', '/app/viac', '/app/neexistuje',
+  '/app/udrzba', '/app/remeselnici', '/app/spravy', '/app/nastavenia', '/app/nastavenia?s=sukromie', '/najomnik/dokumenty/d-protokol-kovac', '/najomnik/dokumenty/d-zmluva-kovac', '/app/spatna-vazba', '/app/viac', '/app/neexistuje',
   '/najomnik', '/najomnik/platby', '/najomnik/porucha', '/najomnik/spravy', '/najomnik/dokumenty', '/najomnik/merace', '/najomnik/viac']
-const sirky = (process.env.SIRKY ?? '360,1280').split(',').map(Number)
+const sirky = (process.env.SIRKY ?? '375,1280').split(',').map(Number)
 
 function zisti() {
   const malo = [...document.querySelectorAll('button, a[href], input:not([type=hidden]):not([type=checkbox]):not([type=radio]), select, summary')]
@@ -27,6 +27,7 @@ const browser = await chromium.launch({ channel: 'chrome' })
 let problemy = 0
 for (const w of sirky) {
   const ctx = await browser.newContext({ viewport: { width: w, height: 800 } })
+  await ctx.addInitScript(() => { localStorage.setItem('contur-prehliadka', '1'); localStorage.setItem('contur-info-sukromie', '1') })
   const page = await ctx.newPage()
   const chyby = []
   page.on('console', (m) => { if (m.type() === 'error' || m.type() === 'warning') chyby.push(`${m.type()}: ${m.text()}`) })

@@ -5,8 +5,8 @@ import { datumCas } from '../domain/format'
 import { Tlacidlo } from './ui/Button'
 
 /** Konverzácia. `ja` určuje, ktoré správy sú „moje“ (vpravo). */
-export function Vlakno({ spravy, ja, odoslat, mena }: { spravy: Sprava[]; ja: Sprava['od']; odoslat: (text: string) => void; mena: Record<Sprava['od'], string> }) {
-  const [text, setText] = useState('')
+export function Vlakno({ spravy, ja, odoslat, mena, pociatocnyText = '' }: { spravy: Sprava[]; ja: Sprava['od']; odoslat: (text: string) => void; mena: Record<Sprava['od'], string>; pociatocnyText?: string }) {
+  const [text, setText] = useState(pociatocnyText)
   const koniec = useRef<HTMLDivElement>(null)
   useEffect(() => {
     koniec.current?.scrollIntoView({ block: 'nearest' })
@@ -26,7 +26,7 @@ export function Vlakno({ spravy, ja, odoslat, mena }: { spravy: Sprava[]; ja: Sp
             <li key={s.id} className={`flex ${moja ? 'justify-end' : 'justify-start'}`}>
               <div className={`max-w-[85%] rounded-[16px] px-4 py-2.5 ${moja ? 'rounded-br-[4px] bg-accent text-white' : 'rounded-bl-[4px] border border-line bg-surface'}`}>
                 <p className="whitespace-pre-line">{s.text}</p>
-                <p className={`mt-1 text-[12px] ${moja ? 'text-white/85' : 'text-muted'}`}>{mena[s.od]} · {datumCas(s.cas)}</p>
+                <p className={`mt-1 text-[13px] ${moja ? 'text-white/85' : 'text-muted'}`}>{mena[s.od]} · {datumCas(s.cas)}</p>
               </div>
             </li>
           )

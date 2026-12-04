@@ -65,7 +65,7 @@ export function Podpisy({ podpisy, mena, podpis }: { podpisy: Podpis[]; mena: { 
           nadpis="Elektronický podpis (simulácia)"
           paticka={<><Tlacidlo varianta="secondary" onClick={() => setKto(null)}>Zrušiť</Tlacidlo><Tlacidlo onClick={() => { if (meno.trim().length < 3) return setChyba('Napíšte celé meno.'); podpis({ kto, meno: meno.trim(), cas: teraz() }); setKto(null) }}>Podpísať</Tlacidlo></>}
         >
-          <p className="mb-4 text-[15px] text-muted">V deme stačí napísať meno. V ostrej verzii sa doplní skutočný elektronický podpis.</p>
+          <p className="mb-4 text-base text-muted">V deme stačí napísať meno. V ostrej verzii sa doplní skutočný elektronický podpis.</p>
           <Pole label="Celé meno" value={meno} onChange={(e) => { setMeno(e.target.value); setChyba('') }} chyba={chyba} autoFocus />
         </Dialog>
       )}

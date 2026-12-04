@@ -93,3 +93,22 @@ export function nacitajCsv(text: string): { riadky: RiadokVypisu[]; chyby: strin
   })
   return { riadky, chyby }
 }
+
+/**
+ * Rozdelí jednu platbu na viac predpisov (napr. nájomník zaplatil naraz za 2 mesiace).
+ * Predpisy sa plnia od najstaršieho. Čo zvýši, vráti ako `zvysok`.
+ */
+export function rozdelPlatbu(suma: number, predpisy: Predpis[], platby: Platba[]) {
+  const casti: { predpisId: string; suma: number }[] = []
+  let zostava = zaokruhli(suma)
+  for (const p of [...predpisy].sort((a, b) => a.mesiac.localeCompare(b.mesiac))) {
+    if (zostava <= 0) break
+    const uz = platby.filter((x) => x.predpisId === p.id).reduce((s, x) => s + x.suma, 0)
+    const chyba = zaokruhli(p.suma - uz)
+    if (chyba <= 0) continue
+    const cast = Math.min(chyba, zostava)
+    casti.push({ predpisId: p.id, suma: zaokruhli(cast) })
+    zostava = zaokruhli(zostava - cast)
+  }
+  return { casti, zvysok: zostava }
+}

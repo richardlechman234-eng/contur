@@ -48,7 +48,7 @@ export default function Spravy() {
               <span className="flex flex-wrap items-center gap-2"><span className="font-semibold">{v.meno}</span><Stitok>{v.rola}</Stitok></span>
               <span className="block truncate text-sm text-muted">{v.posledna ? v.posledna.text : 'Zatiaľ bez správ'}</span>
             </span>
-            {v.posledna && <span className="shrink-0 text-[12px] text-muted">{datumCas(v.posledna.cas).split(',')[0]}</span>}
+            {v.posledna && <span className="shrink-0 text-[13px] text-muted">{datumCas(v.posledna.cas).split(',')[0]}</span>}
             <ChevronRight size={18} className="shrink-0 text-muted lg:hidden" aria-hidden />
           </button>
         </li>

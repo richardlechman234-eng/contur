@@ -13,7 +13,7 @@ import { Prazdne } from '../../components/ui/Stavy'
 import { zmensiObrazok } from '../../utils/obrazok'
 
 export default function NMerace() {
-  const { db, byt, najomnik } = useNajomnik()
+  const { db, byt, najomnik, zmluva } = useNajomnik()
   const [merac, setMerac] = useState<Merac | null>(null)
   const merace = db.merace.filter((m) => m.bytId === byt?.id)
   return (
@@ -23,9 +23,12 @@ export default function NMerace() {
         <ul className="grid gap-3 sm:grid-cols-2">
           {merace.map((m) => {
             const o = db.odpocty.filter((x) => x.meracId === m.id).sort((a, b) => b.datum.localeCompare(a.datum))[0]
+            const pri = db.odpocty.find((x) => x.meracId === m.id && x.datum === zmluva?.od)
             return (
               <li key={m.id}><Karta className="flex items-center justify-between gap-3 p-4">
-                <span><span className="block font-bold">{NAZVY_MERACOV[m.typ]}</span><span className="text-sm text-muted">Posledný: {o ? `${o.stav.toLocaleString('sk-SK')} ${JEDNOTKY_MERACOV[m.typ]}, ${datum(o.datum)}` : '—'}</span></span>
+                <span><span className="block font-bold">{NAZVY_MERACOV[m.typ]}</span><span className="block text-sm text-muted">Merač č. {m.cislo}</span>
+                  <span className="block text-sm text-muted">Posledný: {o ? `${o.stav.toLocaleString('sk-SK')} ${JEDNOTKY_MERACOV[m.typ]}, ${datum(o.datum)}` : '—'}</span>
+                  {pri && <span className="block text-sm text-muted">Pri odovzdaní bytu ({datum(pri.datum)}): {pri.stav.toLocaleString('sk-SK')} {JEDNOTKY_MERACOV[m.typ]}</span>}</span>
                 <Tlacidlo velkost="sm" onClick={() => setMerac(m)}>Zadať</Tlacidlo>
               </Karta></li>
             )

@@ -16,7 +16,7 @@ export default function NViac() {
   ]
   return (
     <div className="space-y-6">
-      <Hlavicka nadpis="Viac" />
+      <Hlavicka nadpis="Viac" popis="Kontakt na prenajímateľa a ďalšie časti portálu." />
       <Sekcia nadpis="Kontakt na prenajímateľa">
         <Karta className="space-y-1 p-4">
           <p className="font-bold">{p.meno}</p>

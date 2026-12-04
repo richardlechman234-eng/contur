@@ -2,7 +2,8 @@ import type { StavPredpisu } from '../domain/vypocty/predpis'
 import { dni, eur } from '../domain/format'
 import { Stitok } from './ui/Stitok'
 
-export function StitokPredpisu({ stav }: { stav: StavPredpisu }) {
+export function StitokPredpisu({ stav, oznamene }: { stav: StavPredpisu; oznamene?: string }) {
+  if (oznamene && stav.typ !== 'zaplatene') return <Stitok ton="accent">Oznámené, čaká na potvrdenie</Stitok>
   switch (stav.typ) {
     case 'zaplatene':
       return <Stitok ton="ok">Zaplatené</Stitok>
