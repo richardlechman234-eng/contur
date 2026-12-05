@@ -17,9 +17,9 @@ const csp: Plugin = {
     ),
 }
 
-// base = názov repozitára na GitHub Pages (https://<účet>.github.io/najomko/)
+// Appka beží od koreňa vlastnej domény https://najomko.sk/ (HashRouter, takže stačí base '/').
 export default defineConfig({
-  base: process.env.VITE_BASE ?? '/najomko/',
+  base: '/',
   plugins: [react(), tailwindcss(), csp],
   test: {
     environment: 'node',

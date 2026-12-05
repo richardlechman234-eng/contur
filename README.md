@@ -21,7 +21,7 @@ npm install
 npm run dev
 ```
 
-Otvorte adresu, ktorú vypíše terminál (napr. `http://localhost:5173/najomko/`).
+Otvorte adresu, ktorú vypíše terminál (napr. `http://localhost:5173/`).
 
 ## Kontroly
 
@@ -39,14 +39,39 @@ Kontroly v prehliadači používajú nainštalovaný Google Chrome.
 
 ## Nasadenie na GitHub Pages
 
-1. Na GitHube vytvorte repozitár (napr. `najomko`) a nahrajte doň kód (`git push`).
-2. V repozitári otvorte **Settings → Pages** a v časti **Source** zvoľte **GitHub Actions**.
-3. Každý push do vetvy `main` spustí workflow `.github/workflows/deploy.yml`: skontroluje kód, spustí testy, zostaví aplikáciu a nasadí ju.
-4. Adresa bude `https://<váš-účet>.github.io/<názov-repozitára>/`.
+Repozitár: `richardlechman234-eng/najomko`. Každý push do vetvy `main` spustí workflow `.github/workflows/deploy.yml`: skontroluje kód (TypeScript, ESLint, testy), zostaví aplikáciu a nasadí ju cez `actions/deploy-pages`. V **Settings → Pages → Source** musí byť zvolené **GitHub Actions**.
 
-Cesta (`base`) sa nastaví podľa názvu repozitára automaticky. Pri inom hostingu ju nastavíte premennou `VITE_BASE` (napr. `VITE_BASE=/ npm run build`).
+Aplikácia beží od koreňa domény (`base: '/'` vo `vite.config.ts`, adresy obrazoviek cez HashRouter, napr. `https://najomko.sk/#/app`).
 
-Pozor: premenovanie repozitára zmení adresu stránky a stará adresa prestane fungovať. Repozitár sa dá neskôr presunúť na iný účet cez **Settings → Transfer ownership**. Zmení sa len adresa stránky.
+## Doména
+
+Adresa: **https://najomko.sk**
+
+DNS záznamy u registrátora domény:
+
+| Typ | Názov | Hodnota |
+|---|---|---|
+| A | `@` (najomko.sk) | `185.199.108.153` |
+| A | `@` | `185.199.109.153` |
+| A | `@` | `185.199.110.153` |
+| A | `@` | `185.199.111.153` |
+| AAAA | `@` | `2606:50c0:8000::153` |
+| AAAA | `@` | `2606:50c0:8001::153` |
+| AAAA | `@` | `2606:50c0:8002::153` |
+| AAAA | `@` | `2606:50c0:8003::153` |
+| CNAME | `www` | `richardlechman234-eng.github.io` |
+
+Nastavenie v GitHube: repozitár → **Settings → Pages** → **Custom domain** = `najomko.sk` → **Save**. Keď GitHub overí DNS (môže to trvať až 24 hodín), zapnite **Enforce HTTPS**.
+
+Súbor `public/CNAME` (obsah `najomko.sk`) je len záznam. Pri nasadení cez GitHub Actions berie GitHub doménu z nastavení repozitára, nie z tohto súboru.
+
+Po prechode na doménu prestane fungovať stará adresa `https://richardlechman234-eng.github.io/najomko/`.
+
+### Údaje v prehliadači po prechode na doménu
+
+Úložisko prehliadača (localStorage) patrí vždy jednej doméne. Zmeny urobené v deme na starej adrese `richardlechman234-eng.github.io` sa na `najomko.sk` neprenesú. Na novej adrese sa automaticky načítajú čisté demo dáta. V deme je to v poriadku.
+
+Kľúče úložiska sa volajú `najomko-…`. Aplikácia pri štarte jednorazovo presunie staré kľúče z čias názvu Contur (`contur-…`) pod nové názvy (`src/migracia.ts`, test `src/migracia.test.ts`). Ak existujú oba, platí nový a starý sa zmaže.
 
 ## Kde čo zmeniť
 

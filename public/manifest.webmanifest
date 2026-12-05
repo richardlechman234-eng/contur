@@ -1,16 +1,17 @@
 {
-  "name": "Nájomko – nájom bez starostí",
+  "name": "Nájomko",
   "short_name": "Nájomko",
   "description": "Slovenská aplikácia pre malých prenajímateľov (demo).",
   "lang": "sk",
-  "start_url": "./#/app",
-  "scope": "./",
+  "id": "/",
+  "start_url": "/",
+  "scope": "/",
   "display": "standalone",
   "background_color": "#F5F4F1",
   "theme_color": "#FFFFFF",
   "icons": [
-    { "src": "ikona.svg", "sizes": "any", "type": "image/svg+xml" },
-    { "src": "ikona-192.png", "sizes": "192x192", "type": "image/png" },
-    { "src": "ikona-512.png", "sizes": "512x512", "type": "image/png" }
+    { "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml" },
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" }
   ]
 }

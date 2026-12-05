@@ -18,5 +18,16 @@ describe('migrácia Contur → Nájomko', () => {
     const ls = pamat({ 'contur-ui': 'stare', 'najomko-ui': 'nove' })
     migrujUlozisko(ls)
     expect(ls.m.get('najomko-ui')).toBe('nove')
+    expect(ls.m.has('contur-ui')).toBe(false)
+  })
+  it('presunie všetky staré kľúče a nič iné nezmení', () => {
+    const ls = pamat({ 'contur-info-sukromie': '1', 'contur-prehliadka': 'videna', iny: 'x' })
+    migrujUlozisko(ls)
+    expect(Object.fromEntries(ls.m)).toEqual({ 'najomko-info-sukromie': '1', 'najomko-prehliadka': 'videna', iny: 'x' })
+  })
+  it('bez starých kľúčov nerobí nič', () => {
+    const ls = pamat({ 'najomko-ui': 'nove' })
+    migrujUlozisko(ls)
+    expect(Object.fromEntries(ls.m)).toEqual({ 'najomko-ui': 'nove' })
   })
 })
